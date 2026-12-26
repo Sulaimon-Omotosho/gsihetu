@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
-import { Role } from "../../../generated/prisma/client";
+import { Role } from "../../../../generated/prisma/client";
 import { auth, signIn } from "@/lib/auth";
 
 export const instant = false;

@@ -5,6 +5,8 @@ import { requireAdmin, signOut } from "@/lib/auth";
 import AdminQueryProvider from "@/components/admin/AdminQueryProvider";
 import AdminNav from "@/components/admin/AdminNav";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Admin",
   robots: {

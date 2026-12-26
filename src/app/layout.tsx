@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Inter, Newsreader, Geist } from "next/font/google";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
@@ -44,10 +42,8 @@ export default function RootLayout({
         geist.variable,
       )}
     >
-      <body className="flex min-h-screen flex-col bg-paper text-ink antialiased">
-        <Navbar />
-        <main className="w-full flex-1">{children}</main>
-        <Footer />
+      <body className="min-h-screen bg-paper text-ink antialiased">
+        {children}
       </body>
     </html>
   );
