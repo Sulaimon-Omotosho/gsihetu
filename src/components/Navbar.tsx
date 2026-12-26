@@ -145,7 +145,17 @@ export default function Navbar() {
 
               {/* Overlay Footer */}
               <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-4 text-xs text-white/50">
-                <span>Dr. Godswill Sunday Ihetu · Official Archive</span>
+                <span>
+                  Dr. Godswill Sunday Ihetu ·{" "}
+                  <Link
+                    href="/admin"
+                    prefetch={false}
+                    rel="nofollow"
+                    className="relative inline-block transition-colors duration-300 ease-out hover:text-white after:content-[''] after:absolute after:left-0 after:-bottom-0.5 after:h-px after:w-full after:origin-center after:scale-x-0 after:bg-white/70 after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100"
+                  >
+                    Official Archive
+                  </Link>
+                </span>
                 <span>Lagos, Nigeria</span>
               </div>
             </div>

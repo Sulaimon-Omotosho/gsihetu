@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -36,9 +37,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function WordArticlePage({
-  params,
-}: WordArticlePageProps) {
+async function WordArticleContent({ params }: WordArticlePageProps) {
   const { slug } = await params;
   const post = getWordPostBySlug(slug);
 
@@ -206,5 +205,19 @@ export default async function WordArticlePage({
         </div>
       </section>
     </div>
+  );
+}
+
+export default function WordArticlePage({ params }: WordArticlePageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen w-full bg-paper px-6 py-24 text-center text-xs uppercase tracking-[0.18em] text-ink-muted">
+          Loading posting…
+        </div>
+      }
+    >
+      <WordArticleContent params={params} />
+    </Suspense>
   );
 }
