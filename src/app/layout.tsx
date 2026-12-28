@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Newsreader, Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import QueryProvider from "@/lib/providers/QueryProvider";
+import { Suspense } from "react";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -43,7 +45,13 @@ export default function RootLayout({
       )}
     >
       <body className="min-h-screen bg-paper text-ink antialiased">
-        {children}
+        <QueryProvider>
+          {/* <Providers> */}
+          <Suspense fallback={<div className="min-h-screen bg-paper" />}>
+            {children}
+          </Suspense>
+          {/* </Providers> */}
+        </QueryProvider>
       </body>
     </html>
   );

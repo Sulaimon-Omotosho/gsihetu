@@ -37,7 +37,7 @@ export default function ChapterStrip({
         <h2 className="font-serif text-3xl text-ink md:text-4xl">{heading}</h2>
         <Link
           href={ctaHref}
-          className="border-b border-ink pb-0.5 text-sm text-ink transition-colors hover:border-accent hover:text-accent"
+          className="border-b border-ink pb-0.5 text-sm text-ink transition-colors duration-300 hover:border-black hover:text-gray-400"
         >
           {ctaLabel}
         </Link>

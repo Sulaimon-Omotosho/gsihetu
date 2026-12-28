@@ -3,15 +3,15 @@ import Link from "next/link";
 
 const archiveLinks = [
   { href: "/story", label: "Story" },
-  { href: "/career", label: "Career" },
-  { href: "/nnpc", label: "NNPC Era" },
-  { href: "/honours", label: "Honours" },
+  // { href: "/career", label: "Career" },
+  // { href: "/nnpc", label: "NNPC Era" },
+  // { href: "/honours", label: "Honours" },
   { href: "/books", label: "Books" },
-  { href: "/media", label: "Media" },
+  // { href: "/media", label: "Media" },
   { href: "/words", label: "Words" },
-  { href: "/testimonials", label: "Testimonials" },
+  // { href: "/testimonials", label: "Testimonials" },
   { href: "/quest-for-green", label: "Quest for Green" },
-  { href: "/ask", label: "Ask a question" },
+  // { href: "/ask", label: "Ask a question" },
   { href: "/press", label: "Press" },
   { href: "/contact", label: "Contact" },
   { href: "/privacy", label: "Privacy" },
@@ -39,21 +39,21 @@ export default async function Footer() {
       {/* Main Footer Block */}
       <div className="mx-auto px-15 pt-5">
         {/* Top Row: Identity + Closing Sign-off */}
-        <div className="flex flex-col justify-between gap-10 border-b border-rule pb-12 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-10 border-b border-rule pb-4 md:flex-row md:items-end">
           <div className="max-w-sm space-y-3">
             <Link
               href="/"
-              className="font-serif text-3xl tracking-tight text-ink transition-colors hover:text-accent"
+              className="font-serif text-3xl tracking-tight text-ink transition-colors hover:text-gray-400"
             >
               Dr. Godswill Sunday Ihetu
             </Link>
             <p className="text-xs uppercase tracking-[0.18em] text-ink-muted">
               Oil Veteran · Executive · Author
             </p>
-            <p className="text-sm leading-relaxed text-ink-muted">
+            {/* <p className="text-sm leading-relaxed text-ink-muted">
               A documented archive on the career, public service, and
               publications of Dr. Godswill Sunday Ihetu.
-            </p>
+            </p> */}
           </div>
 
           <div className="md:text-right">
@@ -69,9 +69,9 @@ export default async function Footer() {
         {/* Middle Row: Archive Index Links */}
         <nav
           aria-label="Footer navigation"
-          className="border-b border-rule py-10"
+          className="border-b border-rule py-4"
         >
-          <ul className="flex flex-wrap gap-x-7 gap-y-3 text-sm text-ink-muted">
+          <ul className="flex flex-wrap gap-x-7 text-sm text-ink-muted">
             {archiveLinks.map((link) => (
               <li key={link.href}>
                 <Link
@@ -86,7 +86,7 @@ export default async function Footer() {
         </nav>
 
         {/* Socials Row */}
-        <div className="flex flex-col items-start justify-between gap-6 py-8 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-6 py-2 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-muted">
             {socialLinks.map((social) => (
               <a
@@ -108,11 +108,9 @@ export default async function Footer() {
       </div>
 
       {/* Bottom Legal & Sourcing Strip */}
-      <div className="w-full border-t border-rule/80 bg-paper pb-6">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-5 text-xs text-ink-muted md:flex-row md:items-center md:justify-between">
-          <p>
-            © {year} GSIhetu. Photographs are credited where they appear.
-          </p>
+      <div className="w-full border-t border-rule/80 bg-paper pb-2">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-2 text-xs text-ink-muted md:flex-row md:items-center md:justify-between">
+          <p>© {year} GSIhetu. Photographs are credited where they appear.</p>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link

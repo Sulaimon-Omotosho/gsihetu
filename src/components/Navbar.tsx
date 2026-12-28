@@ -38,7 +38,7 @@ export default function Navbar() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <Link
           href="/"
-          className="font-serif text-xl font-medium tracking-tight text-ink transition-colors hover:text-accent"
+          className="font-serif text-xl font-medium tracking-tight text-ink transition-colors hover:text-gray-400"
         >
           GSIhetu
         </Link>
@@ -49,7 +49,7 @@ export default function Navbar() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="gap-2 px-2 text-xs font-medium uppercase tracking-[0.18em] text-ink hover:bg-transparent hover:text-accent"
+                className="gap-2 px-2 text-xs font-medium uppercase tracking-[0.18em] text-ink hover:bg-transparent hover:text-gray-400 cursor-pointer"
               />
             }
           >
@@ -97,7 +97,7 @@ export default function Navbar() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="gap-2 px-2 text-xs font-medium uppercase tracking-[0.18em] text-white/80 hover:bg-transparent hover:text-white"
+                      className="gap-2 px-2 text-xs font-medium uppercase tracking-[0.18em] text-white/80 hover:bg-transparent hover:text-white cursor-pointer"
                     />
                   }
                 >

@@ -5,13 +5,13 @@ import { buttonVariants } from "@/components/ui/button";
 import ChapterStrip, { type ChapterItem } from "@/components/ChapterStrip";
 import {
   FieldStrip,
-  LatestPostsBand,
   TestimonialsBand,
   type TestimonialItem,
 } from "@/components/RecordSections";
 import { cn } from "@/lib/utils";
 import ClimateChampionSection from "@/components/ClimateChampionSection";
 import BookLibrarySection from "@/components/BooksLibrarySection";
+import { LatestPostsBand } from "@/components/LatestPostsBand";
 
 const chapters: ChapterItem[] = [
   {

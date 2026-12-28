@@ -87,81 +87,81 @@ const samplePosts: BlogPostPreview[] = [
   },
 ];
 
-export function LatestPostsBand({
-  posts = samplePosts,
-  heading = "Latest from the Journal",
-}: {
-  posts?: BlogPostPreview[];
-  heading?: string;
-}) {
-  return (
-    <section className="border-t border-rule py-16">
-      {/* Header Row */}
-      <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-xs uppercase tracking-[0.18em] text-ink-muted">
-            Words &amp; Essays
-          </p>
-          <h2 className="mt-2 font-serif text-3xl tracking-tight text-ink md:text-4xl">
-            {heading}
-          </h2>
-        </div>
+// export function LatestPostsBand({
+//   posts = samplePosts,
+//   heading = "Latest from the Journal",
+// }: {
+//   posts?: BlogPostPreview[];
+//   heading?: string;
+// }) {
+//   return (
+//     <section className="border-t border-rule py-16">
+//       {/* Header Row */}
+//       <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+//         <div>
+//           <p className="text-xs uppercase tracking-[0.18em] text-ink-muted">
+//             Words &amp; Essays
+//           </p>
+//           <h2 className="mt-2 font-serif text-3xl tracking-tight text-ink md:text-4xl">
+//             {heading}
+//           </h2>
+//         </div>
 
-        <Link
-          href="/words"
-          className="group inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-accent underline underline-offset-4 transition-colors hover:text-accent-hover"
-        >
-          View all essays
-          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1" />
-        </Link>
-      </div>
+//         <Link
+//           href="/words"
+//           className="group inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-accent underline underline-offset-4 transition-colors hover:text-gray-400"
+//         >
+//           View all essays
+//           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1" />
+//         </Link>
+//       </div>
 
-      {/* 3-Column Posts Grid */}
-      <div className="grid gap-10 md:grid-cols-3">
-        {posts.slice(0, 3).map((post) => (
-          <article
-            key={post.slug}
-            className="group flex flex-col border-t border-ink pt-4"
-          >
-            {/* Meta Row */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs uppercase tracking-[0.14em] text-ink-muted">
-              <span>{post.category}</span>
-              <span aria-hidden="true">·</span>
-              <span>{post.date}</span>
-              {post.isMostRead && (
-                <span className="ml-auto bg-ink px-2 py-0.5 text-[10px] tracking-[0.16em] text-paper">
-                  Most Read
-                </span>
-              )}
-            </div>
+//       {/* 3-Column Posts Grid */}
+//       <div className="grid gap-10 md:grid-cols-3">
+//         {posts.slice(0, 3).map((post) => (
+//           <article
+//             key={post.slug}
+//             className="group flex flex-col border-t border-ink pt-4"
+//           >
+//             {/* Meta Row */}
+//             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs uppercase tracking-[0.14em] text-ink-muted">
+//               <span>{post.category}</span>
+//               <span aria-hidden="true">·</span>
+//               <span>{post.date}</span>
+//               {post.isMostRead && (
+//                 <span className="ml-auto bg-ink px-2 py-0.5 text-[10px] tracking-[0.16em] text-paper">
+//                   Most Read
+//                 </span>
+//               )}
+//             </div>
 
-            {/* Title */}
-            <h3 className="mt-4 font-serif text-2xl leading-snug tracking-tight text-ink transition-colors group-hover:text-accent">
-              <Link href={`/words/${post.slug}`}>{post.title}</Link>
-            </h3>
+//             {/* Title */}
+//             <h3 className="mt-4 font-serif text-2xl leading-snug tracking-tight text-ink transition-colors group-hover:text-gray-400">
+//               <Link href={`/words/${post.slug}`}>{post.title}</Link>
+//             </h3>
 
-            {/* Excerpt */}
-            <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-              {post.excerpt}
-            </p>
+//             {/* Excerpt */}
+//             <p className="mt-3 text-sm leading-relaxed text-ink-muted">
+//               {post.excerpt}
+//             </p>
 
-            {/* Footer Link */}
-            <div className="mt-auto flex items-center justify-between pt-5 text-xs">
-              <span className="text-ink-muted">{post.readTime}</span>
-              <Link
-                href={`/words/${post.slug}`}
-                className="inline-flex items-center gap-1 uppercase tracking-wider text-accent underline underline-offset-4 transition-colors hover:text-accent-hover"
-              >
-                Read essay
-                <ArrowRight className="h-3 w-3 transition-transform duration-300 ease-out group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
+//             {/* Footer Link */}
+//             <div className="mt-auto flex items-center justify-between pt-5 text-xs">
+//               <span className="text-ink-muted">{post.readTime}</span>
+//               <Link
+//                 href={`/words/${post.slug}`}
+//                 className="inline-flex items-center gap-1 uppercase tracking-wider text-accent underline underline-offset-4 transition-colors hover:text-accent-hover"
+//               >
+//                 Read essay
+//                 <ArrowRight className="h-3 w-3 transition-transform duration-300 ease-out group-hover:translate-x-1" />
+//               </Link>
+//             </div>
+//           </article>
+//         ))}
+//       </div>
+//     </section>
+//   );
+// }
 
 export function FieldStrip({
   eyebrow = "In the press",
@@ -192,7 +192,7 @@ export function FieldStrip({
         </div>
         <Link
           href={ctaHref}
-          className="inline-flex items-center gap-1 border-b border-ink pb-0.5 text-sm text-ink transition-colors hover:border-accent hover:text-accent"
+          className="inline-flex items-center gap-1 border-b border-ink pb-0.5 text-sm text-ink transition-colors hover:border-black hover:text-gray-400"
         >
           <span>{ctaLabel}</span>
           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -237,7 +237,7 @@ export function FieldStrip({
                         <span>{article.date}</span>
                       </div>
 
-                      <h3 className="font-serif text-xl leading-snug text-ink transition-colors duration-200 group-hover:text-accent">
+                      <h3 className="font-serif text-xl leading-snug text-ink transition-colors duration-200 group-hover:text-gray-400">
                         {article.title}
                       </h3>
                     </CardHeader>
@@ -251,7 +251,7 @@ export function FieldStrip({
 
                   <CardFooter className="flex items-center justify-between border-t border-rule/70 px-5 py-3.5 text-xs text-ink-muted transition-colors duration-200 group-hover:text-ink">
                     <span>0{index + 1} · Read dispatch</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
+                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-gray-400" />
                   </CardFooter>
                 </Card>
               </Link>
@@ -322,7 +322,7 @@ export function FieldStrip({
                         {video.title}
                       </h3>
                     </div>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+                    <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-gray-400" />
                   </div>
                 </Card>
               </Link>
@@ -348,7 +348,7 @@ export function TestimonialsBand({ items }: { items: TestimonialItem[] }) {
         </div>
         <Link
           href="/press"
-          className="inline-flex items-center gap-1 border-b border-ink pb-0.5 text-sm text-ink transition-colors hover:border-accent hover:text-accent"
+          className="inline-flex items-center gap-1 border-b border-ink pb-0.5 text-sm text-ink transition-colors hover:border-black hover:text-gray-400"
         >
           <span>Read all the testimonials</span>
           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -381,7 +381,7 @@ export function TestimonialsBand({ items }: { items: TestimonialItem[] }) {
               <Separator className="mb-4 bg-rule transition-colors duration-300 group-hover:bg-accent/40" />
               <div className="flex w-full items-end justify-between gap-3 text-xs text-ink-muted">
                 <div className="space-y-0.5">
-                  <p className="font-medium text-ink transition-colors group-hover:text-accent">
+                  <p className="font-medium text-ink transition-colors group-hover:text-gray-400">
                     {t.author}
                   </p>
                   <p>

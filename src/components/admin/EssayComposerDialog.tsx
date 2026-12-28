@@ -1,0 +1,516 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import EssayRichEditor from "@/components/admin/EssayRichEditor";
+import {
+  clearSavedDraft,
+  getDraftSnapshot,
+  getServerDraftSnapshot,
+  hasMeaningfulDraft,
+  subscribeDraft,
+  writeDraft,
+  type EssayDraft,
+} from "@/lib/essay-draft-store";
+import {
+  useCreateWordMutation,
+  useUpdateWordMutation,
+  useWordQuery,
+  type WordPublishStatus,
+  type WordRecord,
+} from "@/hooks/use-words";
+
+interface EssayComposerDialogProps {
+  mode: "create" | "edit";
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  essayId?: string | null;
+  canPublishOrDelete: boolean;
+}
+
+interface EditorFormValues {
+  title: string;
+  slug: string;
+  status: WordPublishStatus;
+  excerpt: string;
+  content: string;
+}
+
+const INPUT_BASE =
+  "w-full rounded-lg border border-rule/90 bg-paper px-3.5 text-ink shadow-2xs transition-all duration-200 hover:border-ink/40 focus:border-accent/60 focus:bg-paper-subtle/35 focus:shadow-sm focus:ring-2 focus:ring-accent/20 focus:outline-none";
+
+const TEXTAREA_BASE =
+  "w-full rounded-xl border border-rule/90 bg-paper px-3.5 py-2.5 text-xs leading-relaxed text-ink shadow-2xs transition-all duration-200 hover:border-ink/40 focus:border-accent/60 focus:bg-paper-subtle/35 focus:shadow-sm focus:ring-2 focus:ring-accent/20 focus:outline-none";
+
+const FOOTER_CLASS =
+  "sticky bottom-0 z-10 shrink-0 border-t border-rule/80 bg-paper/95 px-6 py-2.5 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.12)] backdrop-blur-sm sm:justify-between";
+
+function CreateEssayForm({
+  canPublishOrDelete,
+  onClose,
+}: {
+  canPublishOrDelete: boolean;
+  onClose: () => void;
+}) {
+  const [formError, setFormError] = useState<string | null>(null);
+  const createWord = useCreateWordMutation();
+
+  const draft = useSyncExternalStore(
+    subscribeDraft,
+    getDraftSnapshot,
+    getServerDraftSnapshot,
+  );
+  const hasSavedDraft = hasMeaningfulDraft(draft);
+
+  function updateDraft(updater: (prev: EssayDraft) => EssayDraft) {
+    writeDraft(updater(getDraftSnapshot()));
+  }
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setFormError(null);
+
+    const title = draft.title.trim();
+    if (!title) {
+      setFormError("Title is required.");
+      return;
+    }
+
+    const status: WordPublishStatus =
+      canPublishOrDelete && draft.status === "PUBLISHED"
+        ? "PUBLISHED"
+        : "DRAFT";
+
+    createWord.mutate(
+      {
+        title,
+        slug: draft.slug.trim() || null,
+        status,
+        excerpt: draft.excerpt.trim() || null,
+        bodyMarkdown: draft.content.trim() || "<p></p>",
+      },
+      {
+        onSuccess: () => {
+          clearSavedDraft();
+          onClose();
+        },
+        onError: (err) => setFormError(err.message || "Failed to save essay."),
+      },
+    );
+  }
+
+  return (
+    <form
+      id="new-essay-form"
+      onSubmit={handleSubmit}
+      className="flex min-h-0 flex-1 flex-col"
+    >
+      <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+        {formError && (
+          <p className="rounded-lg border border-red-300/80 bg-red-50 px-3.5 py-2 text-xs text-red-800 shadow-xs">
+            {formError}
+          </p>
+        )}
+
+        <div className="space-y-1.5">
+          <label
+            htmlFor="create-title"
+            className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
+          >
+            Title *
+          </label>
+          <input
+            id="create-title"
+            name="title"
+            required
+            value={draft.title}
+            onChange={(e) =>
+              updateDraft((prev) => ({ ...prev, title: e.target.value }))
+            }
+            placeholder="Title Of Essay"
+            className={`${INPUT_BASE} h-10 font-serif text-base`}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="create-slug"
+              className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
+            >
+              Slug (optional)
+            </label>
+            <input
+              id="create-slug"
+              name="slug"
+              value={draft.slug}
+              onChange={(e) =>
+                updateDraft((prev) => ({ ...prev, slug: e.target.value }))
+              }
+              placeholder="auto-generated-from-title"
+              className={`${INPUT_BASE} h-9 font-mono text-xs`}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="create-status"
+              className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
+            >
+              Initial Status
+            </label>
+            <select
+              id="create-status"
+              name="status"
+              value={canPublishOrDelete ? draft.status : "DRAFT"}
+              onChange={(e) =>
+                updateDraft((prev) => ({
+                  ...prev,
+                  status:
+                    canPublishOrDelete && e.target.value === "PUBLISHED"
+                      ? "PUBLISHED"
+                      : "DRAFT",
+                }))
+              }
+              className={`${INPUT_BASE} h-9 font-mono text-xs uppercase`}
+            >
+              <option value="DRAFT">Draft</option>
+              {canPublishOrDelete && (
+                <option value="PUBLISHED">Published</option>
+              )}
+            </select>
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label
+            htmlFor="create-excerpt"
+            className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
+          >
+            Excerpt
+          </label>
+          <textarea
+            id="create-excerpt"
+            name="excerpt"
+            rows={2}
+            value={draft.excerpt}
+            onChange={(e) =>
+              updateDraft((prev) => ({ ...prev, excerpt: e.target.value }))
+            }
+            placeholder="A brief overview for cards and previews."
+            className={TEXTAREA_BASE}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+            Body
+          </span>
+          <EssayRichEditor
+            value={draft.content}
+            onChange={(html) =>
+              updateDraft((prev) => ({ ...prev, content: html }))
+            }
+            onClearDraft={hasSavedDraft ? clearSavedDraft : undefined}
+          />
+        </div>
+      </div>
+
+      <DialogFooter className={FOOTER_CLASS}>
+        <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted sm:inline">
+          {hasSavedDraft ? "Draft stored in browser" : "No unsaved draft"}
+        </span>
+
+        <div className="flex items-center justify-end gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onClose}
+            className="h-8 cursor-pointer rounded-lg border-rule/90 px-4 font-mono text-[10px] uppercase tracking-[0.16em] shadow-2xs transition-all duration-200 hover:border-ink/40 hover:bg-paper-subtle/60 active:scale-[0.99]"
+          >
+            Close
+          </Button>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={createWord.isPending}
+            className="h-8 cursor-pointer rounded-lg bg-ink px-5 font-mono text-[10px] uppercase tracking-[0.16em] text-paper shadow-sm transition-all duration-200 hover:bg-accent hover:shadow-md active:scale-[0.99] disabled:opacity-60"
+          >
+            {createWord.isPending ? "Saving..." : "Save Essay"}
+          </Button>
+        </div>
+      </DialogFooter>
+    </form>
+  );
+}
+
+function EditEssayForm({
+  record,
+  canPublishOrDelete,
+  onClose,
+}: {
+  record: WordRecord;
+  canPublishOrDelete: boolean;
+  onClose: () => void;
+}) {
+  const [values, setValues] = useState<EditorFormValues>({
+    title: record.title,
+    slug: record.slug,
+    status: record.status,
+    excerpt: record.excerpt ?? "",
+    content: record.bodyMarkdown ?? "<p></p>",
+  });
+  const [error, setError] = useState<string | null>(null);
+  const updateWord = useUpdateWordMutation();
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+
+    if (!values.title.trim()) {
+      setError("Title is required.");
+      return;
+    }
+
+    const nextStatus: WordPublishStatus =
+      !canPublishOrDelete && values.status === "PUBLISHED"
+        ? "DRAFT"
+        : values.status;
+
+    updateWord.mutate(
+      {
+        id: record.id,
+        title: values.title.trim(),
+        slug: values.slug.trim() || undefined,
+        status: nextStatus,
+        excerpt: values.excerpt.trim() || null,
+        bodyMarkdown: values.content.trim() || "<p></p>",
+      },
+      {
+        onSuccess: () => onClose(),
+        onError: (err) => setError(err.message || "Failed to update essay."),
+      },
+    );
+  }
+
+  return (
+    <form
+      id="edit-essay-form"
+      onSubmit={handleSubmit}
+      className="flex min-h-0 flex-1 flex-col"
+    >
+      <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+        {error && (
+          <p className="rounded-lg border border-red-300/80 bg-red-50 px-3.5 py-2 text-xs text-red-800 shadow-xs">
+            {error}
+          </p>
+        )}
+
+        <div className="space-y-1.5">
+          <label
+            htmlFor="edit-title"
+            className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
+          >
+            Title *
+          </label>
+          <input
+            id="edit-title"
+            required
+            value={values.title}
+            onChange={(e) =>
+              setValues((prev) => ({ ...prev, title: e.target.value }))
+            }
+            placeholder="Title Of Essay"
+            className={`${INPUT_BASE} h-10 font-serif text-base`}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="edit-slug"
+              className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
+            >
+              Slug
+            </label>
+            <input
+              id="edit-slug"
+              value={values.slug}
+              onChange={(e) =>
+                setValues((prev) => ({ ...prev, slug: e.target.value }))
+              }
+              placeholder="auto-generated-from-title"
+              className={`${INPUT_BASE} h-9 font-mono text-xs`}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="edit-status"
+              className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
+            >
+              Status
+            </label>
+            <select
+              id="edit-status"
+              value={values.status}
+              onChange={(e) =>
+                setValues((prev) => ({
+                  ...prev,
+                  status: e.target.value as WordPublishStatus,
+                }))
+              }
+              className={`${INPUT_BASE} h-9 font-mono text-xs uppercase`}
+            >
+              <option value="DRAFT">Draft</option>
+              <option value="FACT_CHECKED">Fact Checked</option>
+              {canPublishOrDelete && (
+                <>
+                  <option value="PUBLISHED">Published</option>
+                  <option value="ARCHIVED">Archived</option>
+                </>
+              )}
+            </select>
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label
+            htmlFor="edit-excerpt"
+            className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
+          >
+            Excerpt
+          </label>
+          <textarea
+            id="edit-excerpt"
+            rows={2}
+            value={values.excerpt}
+            onChange={(e) =>
+              setValues((prev) => ({ ...prev, excerpt: e.target.value }))
+            }
+            placeholder="A brief overview for cards and previews."
+            className={TEXTAREA_BASE}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+            Body
+          </span>
+          <EssayRichEditor
+            value={values.content}
+            onChange={(html) =>
+              setValues((prev) => ({ ...prev, content: html }))
+            }
+          />
+        </div>
+      </div>
+
+      <DialogFooter className={FOOTER_CLASS}>
+        <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted sm:inline">
+          Editing archived record
+        </span>
+
+        <div className="flex items-center justify-end gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onClose}
+            className="h-8 cursor-pointer rounded-lg border-rule/90 px-4 font-mono text-[10px] uppercase tracking-[0.16em] shadow-2xs transition-all duration-200 hover:border-ink/40 hover:bg-paper-subtle/60 active:scale-[0.99]"
+          >
+            Close
+          </Button>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={updateWord.isPending}
+            className="h-8 cursor-pointer rounded-lg bg-ink px-5 font-mono text-[10px] uppercase tracking-[0.16em] text-paper shadow-sm transition-all duration-200 hover:bg-accent hover:shadow-md active:scale-[0.99] disabled:opacity-60"
+          >
+            {updateWord.isPending ? "Saving..." : "Save Changes"}
+          </Button>
+        </div>
+      </DialogFooter>
+    </form>
+  );
+}
+
+export default function EssayComposerDialog({
+  mode,
+  open,
+  onOpenChange,
+  essayId,
+  canPublishOrDelete,
+}: EssayComposerDialogProps) {
+  const draft = useSyncExternalStore(
+    subscribeDraft,
+    getDraftSnapshot,
+    getServerDraftSnapshot,
+  );
+  const hasSavedDraft = hasMeaningfulDraft(draft);
+
+  const {
+    data: record,
+    isLoading,
+    error,
+  } = useWordQuery(essayId ?? "", "admin", {
+    enabled: open && mode === "edit" && Boolean(essayId),
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[90vh] w-[90vw] max-w-5xl flex-col overflow-hidden rounded-2xl border-rule bg-paper p-0 text-ink shadow-2xl shadow-black/15 duration-700 ease-in-out data-open:duration-700 data-closed:duration-500 sm:max-w-5xl">
+        <DialogHeader className="shrink-0 border-b border-rule/80 bg-paper-subtle/30 px-6 py-4 text-left">
+          <div className="flex items-center justify-between gap-4 pr-6">
+            <div>
+              <DialogTitle className="font-serif text-2xl font-normal text-ink">
+                {mode === "edit"
+                  ? "Edit Essay"
+                  : hasSavedDraft
+                    ? "Resume Essay"
+                    : "New Essay"}
+              </DialogTitle>
+              <DialogDescription className="text-xs text-ink-muted">
+                {mode === "edit"
+                  ? "Edit this draft or essay using the rich text editor."
+                  : "Your work is saved locally as you type, closing this dialog won't lose your draft."}
+              </DialogDescription>
+            </div>
+            {mode === "create" && hasSavedDraft && (
+              <span className="shrink-0 rounded-full border border-accent/40 bg-paper px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-accent">
+                Auto-Saved
+              </span>
+            )}
+          </div>
+        </DialogHeader>
+
+        {mode === "create" ? (
+          <CreateEssayForm
+            canPublishOrDelete={canPublishOrDelete}
+            onClose={() => onOpenChange(false)}
+          />
+        ) : isLoading || !record ? (
+          <div className="px-6 py-12 font-mono text-xs text-ink-muted">
+            {error ? error.message : "Loading draft into editor…"}
+          </div>
+        ) : (
+          <EditEssayForm
+            key={record.id}
+            record={record}
+            canPublishOrDelete={canPublishOrDelete}
+            onClose={() => onOpenChange(false)}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
