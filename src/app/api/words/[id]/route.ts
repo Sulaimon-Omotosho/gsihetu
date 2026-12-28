@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth, prisma, requireAdmin } from "@/lib/auth";
-import type {
-  AuditAction,
+import {
   Prisma,
-  PublishStatus,
+  type AuditAction,
+  type PublishStatus,
 } from "../../../../../generated/prisma/client";
 
 const updateWordSchema = z.object({
@@ -26,6 +26,10 @@ const updateWordSchema = z.object({
   status: z.enum(["DRAFT", "FACT_CHECKED", "PUBLISHED", "ARCHIVED"]).optional(),
   scheduledFor: z.string().datetime().nullable().optional(),
   coverId: z.string().trim().min(1).nullable().optional(),
+  coverUrl: z.string().trim().url().nullable().optional(),
+  coverAltText: z.string().trim().max(240).nullable().optional(),
+  coverMimeType: z.string().trim().max(100).nullable().optional(),
+  coverSizeBytes: z.number().int().nonnegative().nullable().optional(),
   note: z.string().trim().max(500).optional(),
 });
 
@@ -50,7 +54,13 @@ function resolveAuditAction(
   return "UPDATE";
 }
 
-function getErrorStatus(message: string): number {
+function getErrorStatus(err: unknown, message: string): number {
+  if (
+    err instanceof Prisma.PrismaClientKnownRequestError &&
+    err.code === "P2003"
+  ) {
+    return 400;
+  }
   const lower = message.toLowerCase();
   if (lower.includes("unauthorized") || lower.includes("unauthenticated")) {
     return 401;
@@ -59,6 +69,14 @@ function getErrorStatus(message: string): number {
     return 403;
   }
   return 500;
+}
+
+function assertPublishAdminRole(role: unknown) {
+  if (String(role ?? "").toUpperCase() !== "ADMIN") {
+    throw new Error(
+      "Forbidden: Only ADMIN accounts can publish or delete essays.",
+    );
+  }
 }
 
 export async function GET(
@@ -71,7 +89,7 @@ export async function GET(
     const isAdminSession =
       Boolean(session?.user?.id) &&
       ["ADMIN", "APPROVER", "EDITOR"].includes(
-        String(session?.user?.role ?? ""),
+        String(session?.user?.role ?? "").toUpperCase(),
       );
 
     const post = await prisma.blogPost.findFirst({
@@ -104,7 +122,7 @@ export async function GET(
       err instanceof Error ? err.message : "Failed to load essay.";
     return NextResponse.json(
       { error: message },
-      { status: getErrorStatus(message) },
+      { status: getErrorStatus(err, message) },
     );
   }
 }
@@ -146,14 +164,51 @@ export async function PATCH(
     }
 
     const nextStatus = input.status ?? existing.status;
+    if (nextStatus === "PUBLISHED" && existing.status !== "PUBLISHED") {
+      assertPublishAdminRole(session.user?.role);
+    }
+
+    const nextTitle = input.title ?? existing.title;
     const nextBody = input.bodyMarkdown ?? existing.bodyMarkdown;
     const now = new Date();
 
     const updated = await prisma.$transaction(async (tx) => {
+      let nextCoverId: string | null | undefined =
+        input.coverId !== undefined ? input.coverId : undefined;
+
+      if (input.coverUrl !== undefined) {
+        if (input.coverUrl) {
+          const altText =
+            input.coverAltText?.trim() || nextTitle || "Blog cover image";
+
+          const media = await tx.mediaAsset.upsert({
+            where: { url: input.coverUrl },
+            update: {
+              altText,
+              ...(input.coverMimeType ? { mimeType: input.coverMimeType } : {}),
+              ...(typeof input.coverSizeBytes === "number"
+                ? { sizeBytes: input.coverSizeBytes }
+                : {}),
+            },
+            create: {
+              url: input.coverUrl,
+              altText,
+              mimeType: input.coverMimeType ?? null,
+              sizeBytes: input.coverSizeBytes ?? null,
+            },
+            select: { id: true },
+          });
+
+          nextCoverId = media.id;
+        } else if (input.coverId === undefined) {
+          nextCoverId = null;
+        }
+      }
+
       const record = await tx.blogPost.update({
         where: { id },
         data: {
-          title: input.title ?? existing.title,
+          title: nextTitle,
           slug: input.slug ?? existing.slug,
           subtitle:
             input.subtitle !== undefined ? input.subtitle : existing.subtitle,
@@ -195,8 +250,7 @@ export async function PATCH(
             input.verifierNote !== undefined
               ? input.verifierNote
               : existing.verifierNote,
-          coverId:
-            input.coverId !== undefined ? input.coverId : existing.coverId,
+          ...(nextCoverId !== undefined ? { coverId: nextCoverId } : {}),
           scheduledFor:
             input.scheduledFor !== undefined
               ? input.scheduledFor
@@ -240,7 +294,7 @@ export async function PATCH(
       err instanceof Error ? err.message : "Failed to update essay.";
     return NextResponse.json(
       { error: message },
-      { status: getErrorStatus(message) },
+      { status: getErrorStatus(err, message) },
     );
   }
 }
@@ -251,6 +305,8 @@ export async function DELETE(
 ) {
   try {
     const session = await requireAdmin();
+    assertPublishAdminRole(session.user?.role);
+
     const { id } = await context.params;
 
     const existing = await prisma.blogPost.findUnique({ where: { id } });
@@ -281,7 +337,7 @@ export async function DELETE(
       err instanceof Error ? err.message : "Failed to delete essay.";
     return NextResponse.json(
       { error: message },
-      { status: getErrorStatus(message) },
+      { status: getErrorStatus(err, message) },
     );
   }
 }

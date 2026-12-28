@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,6 +11,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import EssayRichEditor from "@/components/admin/EssayRichEditor";
+import { DropzoneUploader as BaseDropzoneUploader } from "@/components/DropZoneUploader";
+
+const DropzoneUploader = BaseDropzoneUploader as React.ComponentType<
+  React.ComponentProps<typeof BaseDropzoneUploader> & {
+    onClear?: () => void;
+  }
+>;
+
 import {
   clearSavedDraft,
   getDraftSnapshot,
@@ -20,6 +28,7 @@ import {
   writeDraft,
   type EssayDraft,
 } from "@/lib/essay-draft-store";
+import type { MediaAsset } from "@/types/media";
 import {
   useCreateWordMutation,
   useUpdateWordMutation,
@@ -42,6 +51,10 @@ interface EditorFormValues {
   status: WordPublishStatus;
   excerpt: string;
   content: string;
+  coverId: string | null;
+  coverImageUrl: string | null;
+  coverImageKey: string | null;
+  coverAltText: string | null;
 }
 
 const INPUT_BASE =
@@ -52,6 +65,44 @@ const TEXTAREA_BASE =
 
 const FOOTER_CLASS =
   "sticky bottom-0 z-10 shrink-0 border-t border-rule/80 bg-paper/95 px-6 py-3 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.12)] backdrop-blur-sm sm:justify-between sm:px-8";
+
+function extractCoverFields(record: WordRecord): {
+  coverId: string | null;
+  url: string | null;
+  key: string | null;
+  altText: string | null;
+} {
+  const r = record as WordRecord & {
+    coverId?: string | null;
+    coverImageUrl?: string | null;
+    coverImageKey?: string | null;
+    cover?: {
+      id?: string | null;
+      url?: string | null;
+      altText?: string | null;
+    } | null;
+  };
+
+  const url = r.cover?.url ?? r.coverImageUrl ?? null;
+  const coverId = r.cover?.id ?? r.coverId ?? null;
+  const altText = r.cover?.altText ?? null;
+  const key = r.coverImageKey ?? coverId ?? url;
+
+  return { coverId, url, key, altText };
+}
+
+function toMediaAsset(
+  url: string | null | undefined,
+  key: string | null | undefined,
+): MediaAsset | null {
+  if (!url) return null;
+  const isCloudinary = url.includes("res.cloudinary.com");
+  return {
+    provider: isCloudinary ? "cloudinary" : "r2",
+    key: key ?? url,
+    url,
+  };
+}
 
 function CreateEssayForm({
   canPublishOrDelete,
@@ -70,8 +121,29 @@ function CreateEssayForm({
   );
   const hasSavedDraft = hasMeaningfulDraft(draft);
 
+  const draftCoverAsset = useMemo(
+    () => toMediaAsset(draft.coverImageUrl, draft.coverImageKey),
+    [draft.coverImageUrl, draft.coverImageKey],
+  );
+
   function updateDraft(updater: (prev: EssayDraft) => EssayDraft) {
     writeDraft(updater(getDraftSnapshot()));
+  }
+
+  function handleCoverUploaded(asset: MediaAsset) {
+    updateDraft((prev) => ({
+      ...prev,
+      coverImageUrl: asset.url,
+      coverImageKey: asset.key,
+    }));
+  }
+
+  function handleCoverCleared() {
+    updateDraft((prev) => ({
+      ...prev,
+      coverImageUrl: null,
+      coverImageKey: null,
+    }));
   }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -96,6 +168,9 @@ function CreateEssayForm({
         status,
         excerpt: draft.excerpt.trim() || null,
         bodyMarkdown: draft.content.trim() || "<p></p>",
+        coverId: null,
+        coverUrl: draft.coverImageUrl ?? null,
+        coverAltText: draft.coverImageUrl ? title : null,
       },
       {
         onSuccess: () => {
@@ -191,6 +266,19 @@ function CreateEssayForm({
         </div>
 
         <div className="space-y-1.5">
+          <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+            Cover Image (Cloudinary)
+          </span>
+          <div className="rounded-2xl border border-rule/80 bg-paper-subtle/30 p-3">
+            <DropzoneUploader
+              initialAsset={draftCoverAsset}
+              onUploaded={handleCoverUploaded}
+              onClear={handleCoverCleared}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
           <label
             htmlFor="create-excerpt"
             className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
@@ -237,7 +325,7 @@ function CreateEssayForm({
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="h-9 cursor-pointer !rounded-full border-rule/90 px-5 font-mono text-[10px] uppercase tracking-[0.16em] shadow-2xs transition-all duration-200 hover:border-ink/40 hover:bg-paper-subtle/60 active:scale-[0.99]"
+            className="h-9 cursor-pointer rounded-full border-rule/90 px-5 font-mono text-[10px] uppercase tracking-[0.16em] shadow-2xs transition-all duration-200 hover:border-ink/40 hover:bg-paper-subtle/60 active:scale-[0.99]"
           >
             Close
           </Button>
@@ -245,7 +333,7 @@ function CreateEssayForm({
             type="submit"
             size="sm"
             disabled={createWord.isPending}
-            className="h-9 cursor-pointer !rounded-full bg-accent px-6 font-mono text-[10px] uppercase tracking-[0.16em] text-paper shadow-sm transition-all duration-200 hover:bg-accent-hover hover:shadow-md active:scale-[0.99] disabled:opacity-60"
+            className="h-9 cursor-pointer rounded-full bg-accent px-6 font-mono text-[10px] uppercase tracking-[0.16em] text-paper shadow-sm transition-all duration-200 hover:bg-accent-hover hover:shadow-md active:scale-[0.99] disabled:opacity-60"
           >
             {createWord.isPending ? "Saving..." : "Save Essay"}
           </Button>
@@ -264,21 +352,53 @@ function EditEssayForm({
   canPublishOrDelete: boolean;
   onClose: () => void;
 }) {
+  const initialCover = extractCoverFields(record);
+
   const [values, setValues] = useState<EditorFormValues>({
     title: record.title,
     slug: record.slug,
     status: record.status,
     excerpt: record.excerpt ?? "",
     content: record.bodyMarkdown ?? "<p></p>",
+    coverId: initialCover.coverId,
+    coverImageUrl: initialCover.url,
+    coverImageKey: initialCover.key,
+    coverAltText: initialCover.altText,
   });
   const [error, setError] = useState<string | null>(null);
   const updateWord = useUpdateWordMutation();
+
+  const coverAsset = useMemo(
+    () => toMediaAsset(values.coverImageUrl, values.coverImageKey),
+    [values.coverImageUrl, values.coverImageKey],
+  );
+
+  function handleCoverUploaded(asset: MediaAsset) {
+    setValues((prev) => ({
+      ...prev,
+      coverId: null,
+      coverImageUrl: asset.url,
+      coverImageKey: asset.key,
+      coverAltText: prev.coverAltText ?? prev.title.trim(),
+    }));
+  }
+
+  function handleCoverCleared() {
+    setValues((prev) => ({
+      ...prev,
+      coverId: null,
+      coverImageUrl: null,
+      coverImageKey: null,
+      coverAltText: null,
+    }));
+  }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
 
-    if (!values.title.trim()) {
+    const title = values.title.trim();
+    if (!title) {
       setError("Title is required.");
       return;
     }
@@ -291,11 +411,16 @@ function EditEssayForm({
     updateWord.mutate(
       {
         id: record.id,
-        title: values.title.trim(),
+        title,
         slug: values.slug.trim() || undefined,
         status: nextStatus,
         excerpt: values.excerpt.trim() || null,
         bodyMarkdown: values.content.trim() || "<p></p>",
+        coverId: values.coverImageUrl ? values.coverId : null,
+        coverUrl: values.coverImageUrl,
+        coverAltText: values.coverImageUrl
+          ? (values.coverAltText ?? title)
+          : null,
       },
       {
         onSuccess: () => onClose(),
@@ -386,6 +511,19 @@ function EditEssayForm({
         </div>
 
         <div className="space-y-1.5">
+          <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+            Cover Image (Cloudinary)
+          </span>
+          <div className="rounded-2xl border border-rule/80 bg-paper-subtle/30 p-3">
+            <DropzoneUploader
+              initialAsset={coverAsset}
+              onUploaded={handleCoverUploaded}
+              onClear={handleCoverCleared}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
           <label
             htmlFor="edit-excerpt"
             className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
@@ -430,7 +568,7 @@ function EditEssayForm({
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="h-9 cursor-pointer !rounded-full border-rule/90 px-5 font-mono text-[10px] uppercase tracking-[0.16em] shadow-2xs transition-all duration-200 hover:border-ink/40 hover:bg-paper-subtle/60 active:scale-[0.99]"
+            className="h-9 cursor-pointer rounded-full border-rule/90 px-5 font-mono text-[10px] uppercase tracking-[0.16em] shadow-2xs transition-all duration-200 hover:border-ink/40 hover:bg-paper-subtle/60 active:scale-[0.99]"
           >
             Close
           </Button>
@@ -438,7 +576,7 @@ function EditEssayForm({
             type="submit"
             size="sm"
             disabled={updateWord.isPending}
-            className="h-9 cursor-pointer !rounded-full bg-accent px-6 font-mono text-[10px] uppercase tracking-[0.16em] text-paper shadow-sm transition-all duration-200 hover:bg-accent-hover hover:shadow-md active:scale-[0.99] disabled:opacity-60"
+            className="h-9 cursor-pointer rounded-full! bg-accent px-6 font-mono text-[10px] uppercase tracking-[0.16em] text-paper shadow-sm transition-all duration-200 hover:bg-accent-hover hover:shadow-md active:scale-[0.99] disabled:opacity-60"
           >
             {updateWord.isPending ? "Saving..." : "Save Changes"}
           </Button>
@@ -472,7 +610,7 @@ export default function EssayComposerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] w-[90vw] max-w-5xl flex-col overflow-hidden !rounded-3xl border border-rule bg-paper p-0 text-ink shadow-2xl shadow-black/15 duration-700 ease-in-out data-open:duration-700 data-closed:duration-500 sm:max-w-5xl">
+      <DialogContent className="flex max-h-[90vh] w-[90vw] max-w-5xl flex-col overflow-hidden rounded-3xl! border border-rule bg-paper p-0 text-ink shadow-2xl shadow-black/15 duration-700 ease-in-out data-open:duration-700 data-closed:duration-500 sm:max-w-5xl">
         <DialogHeader className="shrink-0 border-b border-rule/80 bg-paper-subtle/50 px-6 py-5 text-left sm:px-8">
           <div className="flex items-center justify-between gap-4 pr-6">
             <div>
@@ -502,6 +640,14 @@ export default function EssayComposerDialog({
             canPublishOrDelete={canPublishOrDelete}
             onClose={() => onOpenChange(false)}
           />
+        ) : error ? (
+          <div className="px-8 py-10">
+            <p className="rounded-2xl border border-red-300/80 bg-red-50 px-4 py-3 text-xs text-red-800">
+              {error instanceof Error
+                ? error.message
+                : "Failed to load saved draft."}
+            </p>
+          </div>
         ) : isLoading || !record ? (
           <div className="space-y-4 px-8 py-12">
             <div className="h-11 animate-pulse rounded-2xl bg-paper-subtle" />

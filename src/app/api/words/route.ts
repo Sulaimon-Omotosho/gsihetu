@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth, prisma, requireAdmin } from "@/lib/auth";
-import type {
+import {
   Prisma,
-  PublishStatus,
+  type PublishStatus,
 } from "../../../../generated/prisma/client";
 
 const VALID_STATUSES: PublishStatus[] = [
@@ -33,6 +33,10 @@ const createWordSchema = z.object({
   scheduledFor: z.string().datetime().optional().nullable(),
   coverId: z.string().trim().min(1).optional().nullable(),
   note: z.string().trim().max(500).optional(),
+  coverUrl: z.string().trim().url().optional().nullable(),
+  coverAltText: z.string().trim().max(240).optional().nullable(),
+  coverMimeType: z.string().trim().max(100).optional().nullable(),
+  coverSizeBytes: z.number().int().nonnegative().optional().nullable(),
 });
 
 function toSlug(input: string) {
@@ -69,7 +73,13 @@ function deriveExcerpt(
   return plain.slice(0, 220) || "Archived essay.";
 }
 
-function getErrorStatus(message: string): number {
+function getErrorStatus(err: unknown, message: string): number {
+  if (
+    err instanceof Prisma.PrismaClientKnownRequestError &&
+    err.code === "P2003"
+  ) {
+    return 400;
+  }
   const lower = message.toLowerCase();
   if (lower.includes("unauthorized") || lower.includes("unauthenticated")) {
     return 401;
@@ -166,6 +176,7 @@ export async function GET(req: NextRequest) {
         scheduledFor: true,
         createdAt: true,
         updatedAt: true,
+        coverId: true,
         cover: {
           select: { id: true, url: true, altText: true },
         },
@@ -178,7 +189,7 @@ export async function GET(req: NextRequest) {
       err instanceof Error ? err.message : "Failed to load words.";
     return NextResponse.json(
       { error: message },
-      { status: getErrorStatus(message) },
+      { status: getErrorStatus(err, message) },
     );
   }
 }
@@ -217,6 +228,35 @@ export async function POST(req: NextRequest) {
     const now = new Date();
 
     const created = await prisma.$transaction(async (tx) => {
+      let resolvedCoverId: string | null = input.coverId ?? null;
+
+      if (input.coverUrl) {
+        const altText =
+          input.coverAltText?.trim() ||
+          input.title.trim() ||
+          "Blog cover image";
+
+        const media = await tx.mediaAsset.upsert({
+          where: { url: input.coverUrl },
+          update: {
+            altText,
+            ...(input.coverMimeType ? { mimeType: input.coverMimeType } : {}),
+            ...(typeof input.coverSizeBytes === "number"
+              ? { sizeBytes: input.coverSizeBytes }
+              : {}),
+          },
+          create: {
+            url: input.coverUrl,
+            altText,
+            mimeType: input.coverMimeType ?? null,
+            sizeBytes: input.coverSizeBytes ?? null,
+          },
+          select: { id: true },
+        });
+
+        resolvedCoverId = media.id;
+      }
+
       const post = await tx.blogPost.create({
         data: {
           slug,
@@ -241,7 +281,7 @@ export async function POST(req: NextRequest) {
           scheduledFor: input.scheduledFor
             ? new Date(input.scheduledFor)
             : null,
-          coverId: input.coverId ?? null,
+          coverId: resolvedCoverId,
           authorId: session.user.id,
           publishedById: status === "PUBLISHED" ? session.user.id : null,
         },
@@ -272,7 +312,7 @@ export async function POST(req: NextRequest) {
       err instanceof Error ? err.message : "Failed to create essay.";
     return NextResponse.json(
       { error: message },
-      { status: getErrorStatus(message) },
+      { status: getErrorStatus(err, message) },
     );
   }
 }
