@@ -1,13 +1,21 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
 import { prisma, requireAdmin } from "@/lib/auth";
+import { overviewKeys } from "@/lib/queries/overview-keys";
+import type { OverviewData } from "@/hooks/use-overview";
 import AdminOverviewClient from "@/components/admin/AdminOverviewClient";
 
 export const metadata: Metadata = {
   title: "Overview",
 };
 
-export default async function AdminOverviewPage() {
+async function AdminOverviewContent() {
   await connection();
   const session = await requireAdmin();
 
@@ -54,36 +62,55 @@ export default async function AdminOverviewPage() {
     }),
   ]);
 
-  const pendingApprovals = 0; // Wire to your exact approval status/enum when ready
+  const initialData: OverviewData = {
+    stats: {
+      publishedPosts,
+      draftPosts,
+      pendingApprovals: 0,
+      booksCount,
+      pressCount,
+      activeUsers,
+    },
+    recentPosts: recentPosts.map((post) => ({
+      id: post.id,
+      title: post.title,
+      status: String(post.status),
+      slug: post.slug,
+      updatedAt: post.updatedAt.toISOString(),
+    })),
+    recentAudit: recentAudit.map((entry) => ({
+      id: entry.id,
+      action: String(entry.action),
+      entityType: String(entry.entityType),
+      actorName: entry.actor?.name || entry.actor?.email || "System",
+      createdAt: entry.createdAt.toISOString(),
+    })),
+  };
+
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(overviewKeys.detail, initialData);
 
   return (
-    <AdminOverviewClient
-      user={{
-        name: session.user.name,
-        role: session.user.role,
-      }}
-      stats={{
-        publishedPosts,
-        draftPosts,
-        pendingApprovals,
-        booksCount,
-        pressCount,
-        activeUsers,
-      }}
-      recentPosts={recentPosts.map((post) => ({
-        id: post.id,
-        title: post.title,
-        status: String(post.status),
-        slug: post.slug,
-        updatedAt: post.updatedAt.toISOString(),
-      }))}
-      recentAudit={recentAudit.map((entry) => ({
-        id: entry.id,
-        action: entry.action,
-        entityType: entry.entityType,
-        actorName: entry.actor?.name || entry.actor?.email || "System",
-        createdAt: entry.createdAt.toISOString(),
-      }))}
-    />
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <AdminOverviewClient
+        user={{
+          name: session.user.name,
+          role: String(session.user.role),
+        }}
+        initialData={initialData}
+      />
+    </HydrationBoundary>
+  );
+}
+
+export default function AdminOverviewPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="h-72 animate-pulse rounded-3xl border border-rule bg-paper-subtle/60" />
+      }
+    >
+      <AdminOverviewContent />
+    </Suspense>
   );
 }

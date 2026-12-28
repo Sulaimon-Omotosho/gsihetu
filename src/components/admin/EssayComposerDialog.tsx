@@ -45,13 +45,13 @@ interface EditorFormValues {
 }
 
 const INPUT_BASE =
-  "w-full rounded-lg border border-rule/90 bg-paper px-3.5 text-ink shadow-2xs transition-all duration-200 hover:border-ink/40 focus:border-accent/60 focus:bg-paper-subtle/35 focus:shadow-sm focus:ring-2 focus:ring-accent/20 focus:outline-none";
+  "w-full rounded-2xl border border-rule/90 bg-paper px-4 text-ink shadow-2xs transition-all duration-200 hover:border-ink/40 focus:border-accent/60 focus:bg-paper-subtle/35 focus:shadow-sm focus:ring-2 focus:ring-accent/20 focus:outline-none";
 
 const TEXTAREA_BASE =
-  "w-full rounded-xl border border-rule/90 bg-paper px-3.5 py-2.5 text-xs leading-relaxed text-ink shadow-2xs transition-all duration-200 hover:border-ink/40 focus:border-accent/60 focus:bg-paper-subtle/35 focus:shadow-sm focus:ring-2 focus:ring-accent/20 focus:outline-none";
+  "w-full rounded-2xl border border-rule/90 bg-paper px-4 py-3 text-xs leading-relaxed text-ink shadow-2xs transition-all duration-200 hover:border-ink/40 focus:border-accent/60 focus:bg-paper-subtle/35 focus:shadow-sm focus:ring-2 focus:ring-accent/20 focus:outline-none";
 
 const FOOTER_CLASS =
-  "sticky bottom-0 z-10 shrink-0 border-t border-rule/80 bg-paper/95 px-6 py-2.5 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.12)] backdrop-blur-sm sm:justify-between";
+  "sticky bottom-0 z-10 shrink-0 border-t border-rule/80 bg-paper/95 px-6 py-3 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.12)] backdrop-blur-sm sm:justify-between sm:px-8";
 
 function CreateEssayForm({
   canPublishOrDelete,
@@ -113,9 +113,9 @@ function CreateEssayForm({
       onSubmit={handleSubmit}
       className="flex min-h-0 flex-1 flex-col"
     >
-      <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+      <div className="flex-1 space-y-5 overflow-y-auto px-6 py-6 sm:px-8">
         {formError && (
-          <p className="rounded-lg border border-red-300/80 bg-red-50 px-3.5 py-2 text-xs text-red-800 shadow-xs">
+          <p className="rounded-2xl border border-red-300/80 bg-red-50 px-4 py-2.5 text-xs text-red-800 shadow-xs">
             {formError}
           </p>
         )}
@@ -136,7 +136,7 @@ function CreateEssayForm({
               updateDraft((prev) => ({ ...prev, title: e.target.value }))
             }
             placeholder="Title Of Essay"
-            className={`${INPUT_BASE} h-10 font-serif text-base`}
+            className={`${INPUT_BASE} h-11 font-serif text-base`}
           />
         </div>
 
@@ -156,7 +156,7 @@ function CreateEssayForm({
                 updateDraft((prev) => ({ ...prev, slug: e.target.value }))
               }
               placeholder="auto-generated-from-title"
-              className={`${INPUT_BASE} h-9 font-mono text-xs`}
+              className={`${INPUT_BASE} h-10 font-mono text-xs`}
             />
           </div>
 
@@ -180,7 +180,7 @@ function CreateEssayForm({
                       : "DRAFT",
                 }))
               }
-              className={`${INPUT_BASE} h-9 font-mono text-xs uppercase`}
+              className={`${INPUT_BASE} h-10 font-mono text-xs uppercase`}
             >
               <option value="DRAFT">Draft</option>
               {canPublishOrDelete && (
@@ -214,18 +214,20 @@ function CreateEssayForm({
           <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
             Body
           </span>
-          <EssayRichEditor
-            value={draft.content}
-            onChange={(html) =>
-              updateDraft((prev) => ({ ...prev, content: html }))
-            }
-            onClearDraft={hasSavedDraft ? clearSavedDraft : undefined}
-          />
+          <div className="overflow-hidden rounded-2xl border border-rule/80">
+            <EssayRichEditor
+              value={draft.content}
+              onChange={(html) =>
+                updateDraft((prev) => ({ ...prev, content: html }))
+              }
+              onClearDraft={hasSavedDraft ? clearSavedDraft : undefined}
+            />
+          </div>
         </div>
       </div>
 
       <DialogFooter className={FOOTER_CLASS}>
-        <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted sm:inline">
+        <span className="hidden rounded-full bg-paper-subtle px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted sm:inline-flex">
           {hasSavedDraft ? "Draft stored in browser" : "No unsaved draft"}
         </span>
 
@@ -235,7 +237,7 @@ function CreateEssayForm({
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="h-8 cursor-pointer rounded-lg border-rule/90 px-4 font-mono text-[10px] uppercase tracking-[0.16em] shadow-2xs transition-all duration-200 hover:border-ink/40 hover:bg-paper-subtle/60 active:scale-[0.99]"
+            className="h-9 cursor-pointer !rounded-full border-rule/90 px-5 font-mono text-[10px] uppercase tracking-[0.16em] shadow-2xs transition-all duration-200 hover:border-ink/40 hover:bg-paper-subtle/60 active:scale-[0.99]"
           >
             Close
           </Button>
@@ -243,7 +245,7 @@ function CreateEssayForm({
             type="submit"
             size="sm"
             disabled={createWord.isPending}
-            className="h-8 cursor-pointer rounded-lg bg-ink px-5 font-mono text-[10px] uppercase tracking-[0.16em] text-paper shadow-sm transition-all duration-200 hover:bg-accent hover:shadow-md active:scale-[0.99] disabled:opacity-60"
+            className="h-9 cursor-pointer !rounded-full bg-accent px-6 font-mono text-[10px] uppercase tracking-[0.16em] text-paper shadow-sm transition-all duration-200 hover:bg-accent-hover hover:shadow-md active:scale-[0.99] disabled:opacity-60"
           >
             {createWord.isPending ? "Saving..." : "Save Essay"}
           </Button>
@@ -308,9 +310,9 @@ function EditEssayForm({
       onSubmit={handleSubmit}
       className="flex min-h-0 flex-1 flex-col"
     >
-      <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+      <div className="flex-1 space-y-5 overflow-y-auto px-6 py-6 sm:px-8">
         {error && (
-          <p className="rounded-lg border border-red-300/80 bg-red-50 px-3.5 py-2 text-xs text-red-800 shadow-xs">
+          <p className="rounded-2xl border border-red-300/80 bg-red-50 px-4 py-2.5 text-xs text-red-800 shadow-xs">
             {error}
           </p>
         )}
@@ -330,7 +332,7 @@ function EditEssayForm({
               setValues((prev) => ({ ...prev, title: e.target.value }))
             }
             placeholder="Title Of Essay"
-            className={`${INPUT_BASE} h-10 font-serif text-base`}
+            className={`${INPUT_BASE} h-11 font-serif text-base`}
           />
         </div>
 
@@ -349,7 +351,7 @@ function EditEssayForm({
                 setValues((prev) => ({ ...prev, slug: e.target.value }))
               }
               placeholder="auto-generated-from-title"
-              className={`${INPUT_BASE} h-9 font-mono text-xs`}
+              className={`${INPUT_BASE} h-10 font-mono text-xs`}
             />
           </div>
 
@@ -369,7 +371,7 @@ function EditEssayForm({
                   status: e.target.value as WordPublishStatus,
                 }))
               }
-              className={`${INPUT_BASE} h-9 font-mono text-xs uppercase`}
+              className={`${INPUT_BASE} h-10 font-mono text-xs uppercase`}
             >
               <option value="DRAFT">Draft</option>
               <option value="FACT_CHECKED">Fact Checked</option>
@@ -406,17 +408,19 @@ function EditEssayForm({
           <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
             Body
           </span>
-          <EssayRichEditor
-            value={values.content}
-            onChange={(html) =>
-              setValues((prev) => ({ ...prev, content: html }))
-            }
-          />
+          <div className="overflow-hidden rounded-2xl border border-rule/80">
+            <EssayRichEditor
+              value={values.content}
+              onChange={(html) =>
+                setValues((prev) => ({ ...prev, content: html }))
+              }
+            />
+          </div>
         </div>
       </div>
 
       <DialogFooter className={FOOTER_CLASS}>
-        <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted sm:inline">
+        <span className="hidden rounded-full bg-paper-subtle px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted sm:inline-flex">
           Editing archived record
         </span>
 
@@ -426,7 +430,7 @@ function EditEssayForm({
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="h-8 cursor-pointer rounded-lg border-rule/90 px-4 font-mono text-[10px] uppercase tracking-[0.16em] shadow-2xs transition-all duration-200 hover:border-ink/40 hover:bg-paper-subtle/60 active:scale-[0.99]"
+            className="h-9 cursor-pointer !rounded-full border-rule/90 px-5 font-mono text-[10px] uppercase tracking-[0.16em] shadow-2xs transition-all duration-200 hover:border-ink/40 hover:bg-paper-subtle/60 active:scale-[0.99]"
           >
             Close
           </Button>
@@ -434,7 +438,7 @@ function EditEssayForm({
             type="submit"
             size="sm"
             disabled={updateWord.isPending}
-            className="h-8 cursor-pointer rounded-lg bg-ink px-5 font-mono text-[10px] uppercase tracking-[0.16em] text-paper shadow-sm transition-all duration-200 hover:bg-accent hover:shadow-md active:scale-[0.99] disabled:opacity-60"
+            className="h-9 cursor-pointer !rounded-full bg-accent px-6 font-mono text-[10px] uppercase tracking-[0.16em] text-paper shadow-sm transition-all duration-200 hover:bg-accent-hover hover:shadow-md active:scale-[0.99] disabled:opacity-60"
           >
             {updateWord.isPending ? "Saving..." : "Save Changes"}
           </Button>
@@ -468,25 +472,25 @@ export default function EssayComposerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] w-[90vw] max-w-5xl flex-col overflow-hidden rounded-2xl border-rule bg-paper p-0 text-ink shadow-2xl shadow-black/15 duration-700 ease-in-out data-open:duration-700 data-closed:duration-500 sm:max-w-5xl">
-        <DialogHeader className="shrink-0 border-b border-rule/80 bg-paper-subtle/30 px-6 py-4 text-left">
+      <DialogContent className="flex max-h-[90vh] w-[90vw] max-w-5xl flex-col overflow-hidden !rounded-3xl border border-rule bg-paper p-0 text-ink shadow-2xl shadow-black/15 duration-700 ease-in-out data-open:duration-700 data-closed:duration-500 sm:max-w-5xl">
+        <DialogHeader className="shrink-0 border-b border-rule/80 bg-paper-subtle/50 px-6 py-5 text-left sm:px-8">
           <div className="flex items-center justify-between gap-4 pr-6">
             <div>
-              <DialogTitle className="font-serif text-2xl font-normal text-ink">
+              <DialogTitle className="font-serif text-2xl font-normal tracking-tight text-ink sm:text-3xl">
                 {mode === "edit"
                   ? "Edit Essay"
                   : hasSavedDraft
                     ? "Resume Essay"
                     : "New Essay"}
               </DialogTitle>
-              <DialogDescription className="text-xs text-ink-muted">
+              <DialogDescription className="mt-1 text-xs text-ink-muted">
                 {mode === "edit"
                   ? "Edit this draft or essay using the rich text editor."
                   : "Your work is saved locally as you type, closing this dialog won't lose your draft."}
               </DialogDescription>
             </div>
             {mode === "create" && hasSavedDraft && (
-              <span className="shrink-0 rounded-full border border-accent/40 bg-paper px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-accent">
+              <span className="shrink-0 rounded-full border border-accent/35 bg-accent/10 px-3 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-accent">
                 Auto-Saved
               </span>
             )}
@@ -499,8 +503,9 @@ export default function EssayComposerDialog({
             onClose={() => onOpenChange(false)}
           />
         ) : isLoading || !record ? (
-          <div className="px-6 py-12 font-mono text-xs text-ink-muted">
-            {error ? error.message : "Loading draft into editor…"}
+          <div className="space-y-4 px-8 py-12">
+            <div className="h-11 animate-pulse rounded-2xl bg-paper-subtle" />
+            <div className="h-44 animate-pulse rounded-2xl bg-paper-subtle/70" />
           </div>
         ) : (
           <EditEssayForm
