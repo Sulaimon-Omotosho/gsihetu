@@ -130,28 +130,30 @@ export default function StoryPage() {
   return (
     <div className="w-full overflow-x-clip bg-paper text-ink">
       {/* 0. Top Dossier Header — BLACK with right-anchored image */}
-      <section className="relative w-full overflow-hidden border-b border-white/15 bg-black text-white">
+      <section className="relative w-full overflow-hidden border-b border-white/15 bg-[#090d0b] text-white">
+        <div className="pointer-events-none absolute -top-28 left-1/4 h-80 w-80 rounded-full bg-emerald-400/10 blur-3xl" />
+
         {/* Right-anchored image spanning top-to-bottom from the right edge */}
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-full sm:w-[55%] lg:w-[44%]">
-          <Image
-            src="/assets/image5.jpg"
-            alt="Dr. Godswill Ihetu"
-            fill
-            priority
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 55vw, 44vw"
-            className="object-cover object-top"
-          />
-          {/* Subtle dark fade along the left edge into the image */}
-          <div className="absolute inset-0 bg-linear-to-r from-black via-black/45 to-transparent" />
-          {/* Extra mobile-only darkening so text stays readable when stacked */}
-          <div className="absolute inset-0 bg-black/55 sm:hidden" />
+        <div className="pointer-events-none absolute inset-y-4 right-4 hidden w-full sm:block sm:w-[52%] lg:w-[42%]">
+          <div className="relative h-full w-full overflow-hidden rounded-[2.25rem] border border-white/12">
+            <Image
+              src="/assets/image5.jpg"
+              alt="Dr. Godswill Ihetu"
+              fill
+              priority
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 52vw, 42vw"
+              className="object-cover object-top opacity-85 grayscale"
+            />
+            <div className="absolute inset-0 bg-linear-to-r from-[#090d0b] via-[#090d0b]/50 to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-b from-[#090d0b]/40 via-transparent to-[#090d0b]/60" />
+          </div>
         </div>
 
         <div className="relative z-10 mx-auto max-w-6xl px-6 py-14 md:py-20">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-white/70 transition-colors hover:text-white"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs uppercase tracking-[0.18em] text-white/80 backdrop-blur-xs transition-all duration-300 hover:border-white/40 hover:bg-white/10 hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to archive home</span>
@@ -159,14 +161,14 @@ export default function StoryPage() {
 
             <Badge
               variant="outline"
-              className="rounded-none border-white/20 bg-black/50 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-white/80 backdrop-blur-xs"
+              className="rounded-full border-emerald-300/30 bg-emerald-400/10 px-3.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-emerald-200 backdrop-blur-xs"
             >
               Biography Dossier · Draft
             </Badge>
           </div>
 
           <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
-            <div className="space-y-5 lg:col-span-7">
+            <div className="space-y-5 rounded-[2rem] border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm sm:p-8 lg:col-span-8">
               <h1 className="font-serif text-5xl leading-[0.98] tracking-tight text-white sm:text-6xl md:text-7xl">
                 The story,{" "}
                 <span className="italic text-emerald-300">
@@ -184,13 +186,13 @@ export default function StoryPage() {
           {/* Quick Jump Rail */}
           <nav
             aria-label="Story chapters"
-            className="mt-10 flex flex-wrap gap-2 border-t border-white/15 pt-6"
+            className="mt-8 flex flex-wrap gap-2 border-t border-white/15 pt-6"
           >
             {quickJump.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="border border-white/20 bg-black/45 px-3.5 py-2 text-xs uppercase tracking-[0.14em] text-white/85 backdrop-blur-xs transition-colors hover:border-accent hover:bg-accent hover:text-paper"
+                className="rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-white/85 backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300/60 hover:bg-emerald-400 hover:text-[#091812]"
               >
                 {item.label}
               </Link>
@@ -199,7 +201,7 @@ export default function StoryPage() {
         </div>
       </section>
 
-      {/* Alternating Chapters: Paper (odd idx) / Black (even idx) */}
+      {/* Alternating Chapters: Paper (even idx) / Black (odd idx) */}
       {chapters.map((chapter, idx) => {
         const isDark = idx % 2 === 1;
 
@@ -208,35 +210,39 @@ export default function StoryPage() {
             key={chapter.id}
             id={chapter.id}
             className={cn(
-              "w-full scroll-mt-20 border-b py-20 md:py-28",
+              "w-full scroll-mt-24 border-b py-20 md:py-28",
               isDark
-                ? "border-white/15 bg-black text-white"
+                ? "border-white/15 bg-[#090d0b] text-white"
                 : "border-rule bg-paper text-ink",
             )}
           >
             <div className="mx-auto max-w-6xl px-6">
               <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
                 {/* LEFT: Scrolling story entries separated by years */}
-                <div className="space-y-12 lg:col-span-7">
+                <div className="space-y-6 lg:col-span-7">
                   {chapter.entries.map((entry, entryIdx) => (
                     <RevealOnScroll key={`${chapter.id}-${entryIdx}`}>
                       <article
                         className={cn(
-                          "border-t pt-6",
-                          isDark ? "border-white/20" : "border-ink/20",
+                          "group rounded-3xl border p-6 transition-all duration-300 hover:-translate-y-0.5 sm:p-8",
+                          isDark
+                            ? "border-white/12 bg-white/[0.03] hover:border-emerald-300/40 hover:bg-white/[0.06]"
+                            : "border-rule/90 bg-paper-subtle/45 hover:border-accent/50 hover:bg-paper hover:shadow-[0_18px_40px_-20px_rgba(26,26,24,0.2)]",
                         )}
                       >
-                        <p
+                        <span
                           className={cn(
-                            "font-mono text-xs font-medium uppercase tracking-[0.22em]",
-                            isDark ? "text-emerald-300" : "text-accent",
+                            "inline-flex rounded-full border px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.22em]",
+                            isDark
+                              ? "border-emerald-300/25 bg-emerald-400/10 text-emerald-300"
+                              : "border-accent/25 bg-accent/10 text-accent",
                           )}
                         >
                           {entry.year}
-                        </p>
+                        </span>
                         <h3
                           className={cn(
-                            "mt-3 font-serif text-2xl leading-snug sm:text-3xl",
+                            "mt-4 font-serif text-2xl leading-snug sm:text-3xl",
                             isDark ? "text-white" : "text-ink",
                           )}
                         >
@@ -258,20 +264,28 @@ export default function StoryPage() {
                 {/* RIGHT: Sticky chapter topic */}
                 <aside
                   className={cn(
-                    "order-first lg:order-last lg:sticky lg:top-28 lg:col-span-5 lg:self-start lg:border-l lg:pl-10",
-                    isDark ? "lg:border-white/15" : "lg:border-rule",
+                    "order-first lg:order-last lg:sticky lg:top-28 lg:col-span-5 lg:self-start",
                   )}
                 >
-                  <div className="space-y-3">
+                  <div
+                    className={cn(
+                      "space-y-4 rounded-[2rem] border p-6 sm:p-8",
+                      isDark
+                        ? "border-white/15 bg-white/[0.04] backdrop-blur-sm"
+                        : "border-rule/90 bg-paper-subtle/60 shadow-2xs",
+                    )}
+                  >
                     <div
                       className={cn(
-                        "flex items-center gap-3 text-xs uppercase tracking-[0.2em]",
-                        isDark ? "text-white/65" : "text-ink-muted",
+                        "inline-flex items-center gap-2.5 rounded-full border px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em]",
+                        isDark
+                          ? "border-white/15 bg-black/30 text-white/75"
+                          : "border-rule/80 bg-paper text-ink-muted",
                       )}
                     >
                       <span
                         className={cn(
-                          "font-mono",
+                          "font-semibold",
                           isDark ? "text-emerald-300" : "text-accent",
                         )}
                       >
@@ -292,7 +306,7 @@ export default function StoryPage() {
 
                     <p
                       className={cn(
-                        "pt-2 text-sm leading-relaxed",
+                        "text-sm leading-relaxed",
                         isDark ? "text-white/70" : "text-ink-muted",
                       )}
                     >
@@ -311,65 +325,74 @@ export default function StoryPage() {
         className={cn(
           "w-full border-t py-16",
           footerIsDark
-            ? "border-white/15 bg-black text-white"
+            ? "border-white/15 bg-[#090d0b] text-white"
             : "border-rule bg-paper-subtle/40 text-ink",
         )}
       >
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-6 md:flex-row md:items-center">
-          <div className="space-y-2">
-            <p
-              className={cn(
-                "text-xs uppercase tracking-[0.2em]",
-                footerIsDark ? "text-emerald-300" : "text-accent",
-              )}
-            >
-              Continue through the record
-            </p>
-            <h2
-              className={cn(
-                "font-serif text-3xl",
-                footerIsDark ? "text-white" : "text-ink",
-              )}
-            >
-              Publications, press clips, and inquiries
-            </h2>
-          </div>
+        <div className="mx-auto max-w-6xl px-6">
+          <div
+            className={cn(
+              "flex flex-col items-start justify-between gap-8 rounded-[2rem] border p-6 sm:p-8 md:flex-row md:items-center",
+              footerIsDark
+                ? "border-white/15 bg-white/[0.04]"
+                : "border-rule/90 bg-paper shadow-2xs",
+            )}
+          >
+            <div className="space-y-2">
+              <p
+                className={cn(
+                  "font-mono text-[11px] uppercase tracking-[0.2em]",
+                  footerIsDark ? "text-emerald-300" : "text-accent",
+                )}
+              >
+                Continue through the record
+              </p>
+              <h2
+                className={cn(
+                  "font-serif text-3xl",
+                  footerIsDark ? "text-white" : "text-ink",
+                )}
+              >
+                Publications, press clips, and inquiries
+              </h2>
+            </div>
 
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/books"
-              className={cn(
-                buttonVariants({ size: "lg" }),
-                "rounded-none bg-accent px-5 text-xs font-medium uppercase tracking-[0.16em] text-paper hover:bg-accent-hover",
-              )}
-            >
-              <BookOpen className="mr-2 h-3.5 w-3.5" />
-              Book library
-            </Link>
-            <Link
-              href="/press"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                footerIsDark
-                  ? "rounded-none border-white/30 bg-transparent px-5 text-xs font-medium uppercase tracking-[0.16em] text-white hover:border-accent hover:bg-accent hover:text-paper"
-                  : "rounded-none border-ink bg-white px-5 text-xs font-medium uppercase tracking-[0.16em] text-ink hover:border-accent hover:bg-accent hover:text-paper",
-              )}
-            >
-              <FileText className="mr-2 h-3.5 w-3.5" />
-              Press dossier
-            </Link>
-            <Link
-              href="/contact"
-              className={cn(
-                buttonVariants({ variant: "ghost", size: "lg" }),
-                footerIsDark
-                  ? "rounded-none px-4 text-xs font-medium uppercase tracking-[0.16em] text-white/80 hover:bg-white/10 hover:text-white"
-                  : "rounded-none px-4 text-xs font-medium uppercase tracking-[0.16em] text-ink hover:text-accent",
-              )}
-            >
-              Contact
-              <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/books"
+                className={cn(
+                  buttonVariants({ size: "lg" }),
+                  "rounded-full bg-accent px-6 text-xs font-medium uppercase tracking-[0.16em] text-paper transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-hover",
+                )}
+              >
+                <BookOpen className="mr-2 h-3.5 w-3.5" />
+                Book library
+              </Link>
+              <Link
+                href="/press"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "lg" }),
+                  footerIsDark
+                    ? "rounded-full border-white/25 bg-white/5 px-6 text-xs font-medium uppercase tracking-[0.16em] text-white hover:border-emerald-300/60 hover:bg-emerald-400 hover:text-[#091812]"
+                    : "rounded-full border-ink bg-paper px-6 text-xs font-medium uppercase tracking-[0.16em] text-ink hover:border-accent hover:bg-accent hover:text-paper",
+                )}
+              >
+                <FileText className="mr-2 h-3.5 w-3.5" />
+                Press dossier
+              </Link>
+              <Link
+                href="/contact"
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "lg" }),
+                  footerIsDark
+                    ? "rounded-full px-5 text-xs font-medium uppercase tracking-[0.16em] text-white/80 hover:bg-white/10 hover:text-white"
+                    : "rounded-full px-5 text-xs font-medium uppercase tracking-[0.16em] text-ink hover:bg-paper-subtle hover:text-accent",
+                )}
+              >
+                Contact
+                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

@@ -1,68 +1,33 @@
-import type { Metadata } from "next";
+import { Suspense } from "react";
 import { connection } from "next/server";
-import { prisma, requireAdmin } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import AdminPressClient from "@/components/admin/AdminPressClient";
 
-export const metadata: Metadata = {
-  title: "Press & Broadcasts",
-};
-
-export default async function AdminPressPage() {
+async function AdminPressGate() {
   await connection();
   await requireAdmin();
+  return <AdminPressClient />;
+}
 
-  const items = await prisma.pressItem.findMany({
-    orderBy: [
-      { isFeatured: "desc" },
-      { publishedDate: "desc" },
-      { updatedAt: "desc" },
-    ],
-    select: {
-      id: true,
-      slug: true,
-      type: true,
-      title: true,
-      outlet: true,
-      url: true,
-      summary: true,
-      topic: true,
-      publishedDate: true,
-      durationSec: true,
-      isFeatured: true,
-      isBroken: true,
-      httpStatus: true,
-      status: true,
-      updatedAt: true,
-      thumbnail: {
-        select: {
-          url: true,
-        },
-      },
-    },
-  });
-
+export default function AdminPressPage() {
   return (
-    <AdminPressClient
-      items={items.map((item) => ({
-        id: item.id,
-        slug: item.slug,
-        type: String(item.type).toUpperCase() === "VIDEO" ? "VIDEO" : "ARTICLE",
-        title: item.title,
-        outlet: item.outlet,
-        url: item.url,
-        summary: item.summary,
-        topic: item.topic,
-        publishedDate: item.publishedDate
-          ? item.publishedDate.toISOString()
-          : null,
-        durationSec: item.durationSec,
-        isFeatured: item.isFeatured,
-        isBroken: item.isBroken,
-        httpStatus: item.httpStatus,
-        status: String(item.status),
-        updatedAt: item.updatedAt.toISOString(),
-        thumbnailUrl: item.thumbnail?.url ?? null,
-      }))}
-    />
+    <Suspense
+      fallback={
+        <div className="space-y-6 p-6 sm:p-8">
+          <div className="h-36 animate-pulse rounded-[2rem] border border-rule/70 bg-paper-subtle/50" />
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-24 animate-pulse rounded-3xl border border-rule/70 bg-paper-subtle/40"
+              />
+            ))}
+          </div>
+          <div className="h-72 animate-pulse rounded-[2rem] border border-rule/70 bg-paper-subtle/30" />
+        </div>
+      }
+    >
+      <AdminPressGate />
+    </Suspense>
   );
 }

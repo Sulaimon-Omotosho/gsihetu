@@ -1,116 +1,72 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition } from "react";
-import {
-  AlertTriangle,
-  ArrowUpRight,
-  ExternalLink,
-  FileText,
-  Newspaper,
-  Pencil,
-  Play,
-  Plus,
-  Search,
-  Star,
-  Trash2,
-  X,
-} from "lucide-react";
+import { useMemo, useState } from "react";
+import { Play, Plus, RefreshCw, Search, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PressStatsBar } from "@/components/admin/press/PressStatsBar";
+import { PressLedgerList } from "@/components/admin/press/PressLedgerList";
+import { PressDrawerForm } from "@/components/admin/press/PressDrawerForm";
+import { getDomain } from "@/lib/press-helpers";
 import {
-  deletePressAction,
-  setFeaturedPressAction,
-  togglePressStatusAction,
-  upsertPressAction,
+  useAdminPressQuery,
+  useDeletePressMutation,
+  useUpdatePressMutation,
+  type PressEntry,
   type PressTypeValue,
-} from "@/app/admin/press/actions";
-
-export interface PressEntry {
-  id: string;
-  slug: string;
-  type: PressTypeValue;
-  title: string;
-  outlet: string;
-  url: string;
-  summary: string | null;
-  topic: string | null;
-  publishedDate: string | null;
-  durationSec: number | null;
-  isFeatured: boolean;
-  isBroken: boolean;
-  httpStatus: number | null;
-  status: string;
-  updatedAt: string;
-  thumbnailUrl: string | null;
-}
+} from "@/hooks/use-press";
 
 interface AdminPressClientProps {
-  items: PressEntry[];
+  initialItems?: PressEntry[];
 }
 
 type TypeFilter = "ALL" | "ARTICLE" | "VIDEO";
 
-function getDomain(rawUrl: string): string {
-  try {
-    return new URL(rawUrl).hostname.replace(/^www\./, "");
-  } catch {
-    return rawUrl;
-  }
-}
+export default function AdminPressClient({
+  initialItems,
+}: AdminPressClientProps) {
+  const hasSeedItems = Boolean(initialItems && initialItems.length > 0);
 
-function getYouTubeId(rawUrl: string): string | null {
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.hostname.includes("youtu.be")) {
-      return parsed.pathname.slice(1) || null;
-    }
-    if (parsed.hostname.includes("youtube.com")) {
-      return parsed.searchParams.get("v");
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
+  const initialDataUpdatedAt = useMemo(() => {
+    if (!initialItems?.length) return undefined;
+    const latest = initialItems.reduce((max, item) => {
+      const ts = Date.parse(item.updatedAt);
+      return Number.isFinite(ts) && ts > max ? ts : max;
+    }, 0);
+    return latest > 0 ? latest : undefined;
+  }, [initialItems]);
 
-function formatDate(iso: string | null) {
-  if (!iso) return "Undated";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "Undated";
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(d);
-}
+  const {
+    data: items = [],
+    isLoading,
+    isFetching,
+    isError: isQueryError,
+    error: queryError,
+    refetch,
+  } = useAdminPressQuery(
+    {},
+    hasSeedItems
+      ? {
+          initialData: initialItems,
+          initialDataUpdatedAt,
+        }
+      : undefined,
+  );
 
-function formatDuration(sec: number | null) {
-  if (!sec || sec <= 0) return null;
-  const mins = Math.floor(sec / 60);
-  const rem = sec % 60;
-  return `${mins}:${String(rem).padStart(2, "0")}`;
-}
+  const updatePress = useUpdatePressMutation();
+  const deletePress = useDeletePressMutation();
 
-function toDateInput(iso: string | null) {
-  if (!iso) return "";
-  return iso.slice(0, 10);
-}
-
-export default function AdminPressClient({ items }: AdminPressClientProps) {
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<PressEntry | null>(null);
-  const [draftType, setDraftType] = useState<PressTypeValue>("ARTICLE");
-  const [draftUrl, setDraftUrl] = useState("");
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [defaultType, setDefaultType] = useState<PressTypeValue>("ARTICLE");
 
-  const counts = useMemo(
+  const stats = useMemo(
     () => ({
-      ALL: items.length,
-      ARTICLE: items.filter((i) => i.type === "ARTICLE").length,
-      VIDEO: items.filter((i) => i.type === "VIDEO").length,
+      total: items.length,
+      articles: items.filter((i) => i.type === "ARTICLE").length,
+      videos: items.filter((i) => i.type === "VIDEO").length,
+      broken: items.filter((i) => i.isBroken).length,
     }),
     [items],
   );
@@ -130,95 +86,61 @@ export default function AdminPressClient({ items }: AdminPressClientProps) {
     });
   }, [items, typeFilter, query]);
 
-  useEffect(() => {
-    if (!drawerOpen) return;
+  const isMutating = updatePress.isPending || deletePress.isPending;
+  const actionError =
+    updatePress.error?.message ||
+    deletePress.error?.message ||
+    (isQueryError
+      ? queryError?.message || "Failed to sync press items."
+      : null);
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDrawerOpen(false);
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [drawerOpen]);
-
-  function openCreate(defaultType: PressTypeValue = "ARTICLE") {
+  function openCreate(nextType: PressTypeValue) {
     setEditingItem(null);
-    setDraftType(defaultType);
-    setDraftUrl("");
-    setFormError(null);
+    setDefaultType(nextType);
     setDrawerOpen(true);
   }
-
-  function openEdit(item: PressEntry) {
-    setEditingItem(item);
-    setDraftType(item.type);
-    setDraftUrl(item.url);
-    setFormError(null);
-    setDrawerOpen(true);
-  }
-
-  function handleSave(formData: FormData) {
-    setFormError(null);
-    startTransition(async () => {
-      const res = await upsertPressAction(formData);
-      if (res?.error) {
-        setFormError(res.error);
-        return;
-      }
-      setDrawerOpen(false);
-    });
-  }
-
-  function handleToggleStatus(item: PressEntry) {
-    const next = item.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
-    startTransition(async () => {
-      await togglePressStatusAction(item.id, next);
-    });
-  }
-
-  function handleFeature(id: string) {
-    startTransition(async () => {
-      await setFeaturedPressAction(id);
-    });
-  }
-
-  function handleDelete(id: string) {
-    startTransition(async () => {
-      await deletePressAction(id);
-    });
-  }
-
-  const previewYtId = draftType === "VIDEO" ? getYouTubeId(draftUrl) : null;
 
   return (
-    <div className="space-y-9">
-      {/* Masthead */}
-      <section className="flex flex-col justify-between gap-6 border-b border-rule pb-8 md:flex-row md:items-end">
-        <div className="space-y-2">
-          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-muted">
-            Syndication Desk · Coverage
-          </p>
+    <div className="space-y-7">
+      {/* Hero Header */}
+      <section className="relative overflow-hidden rounded-[2rem] border border-rule/80 bg-gradient-to-br from-paper-subtle/80 via-paper to-paper-subtle/40 p-6 shadow-[0_18px_50px_-28px_rgba(0,0,0,0.28)] sm:p-8 md:flex md:items-end md:justify-between md:gap-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-accent/10 blur-3xl"
+        />
+
+        <div className="relative space-y-2.5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-rule/70 bg-paper/80 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-ink-muted backdrop-blur-sm">
+            <Sparkles className="h-3 w-3 text-accent" />
+            <span>Syndication Desk · Live DB</span>
+          </div>
           <h2 className="font-serif text-3xl tracking-tight text-ink sm:text-4xl">
-            Press & <span className="italic">Broadcasts</span>
+            Press &amp; <span className="italic">Broadcasts</span>
           </h2>
           <p className="max-w-xl text-sm leading-relaxed text-ink-muted">
             Curate external articles, interviews, keynote recordings, and video
-            appearances for the public archive.
+            appearances synced directly from PostgreSQL.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative mt-5 flex flex-wrap items-center gap-2.5 md:mt-0">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="h-10 cursor-pointer rounded-full border-rule/90 bg-paper/90 px-4 font-mono text-[10px] uppercase tracking-[0.16em] text-ink shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:shadow-md"
+          >
+            <RefreshCw
+              className={`mr-1.5 h-3 w-3 ${isFetching ? "animate-spin" : ""}`}
+            />
+            <span>{isFetching ? "Syncing" : "Sync"}</span>
+          </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={() => openCreate("VIDEO")}
-            className="h-9 cursor-pointer rounded-none border-rule bg-paper px-3.5 font-mono text-[10px] uppercase tracking-[0.16em] text-ink hover:border-ink"
+            className="h-10 cursor-pointer rounded-full border-rule/90 bg-paper/90 px-4 font-mono text-[10px] uppercase tracking-[0.16em] text-ink shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:shadow-md"
           >
             <Play className="mr-1.5 h-3 w-3" />
             <span>Add Video</span>
@@ -226,7 +148,7 @@ export default function AdminPressClient({ items }: AdminPressClientProps) {
           <Button
             size="sm"
             onClick={() => openCreate("ARTICLE")}
-            className="h-9 cursor-pointer rounded-none bg-ink px-4 font-mono text-[10px] uppercase tracking-[0.16em] text-paper hover:bg-accent"
+            className="h-10 cursor-pointer rounded-full bg-ink px-5 font-mono text-[10px] uppercase tracking-[0.16em] text-paper shadow-[0_10px_24px_-10px_rgba(0,0,0,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent hover:shadow-lg"
           >
             <Plus className="mr-1.5 h-3.5 w-3.5" />
             <span>Add Article</span>
@@ -234,18 +156,37 @@ export default function AdminPressClient({ items }: AdminPressClientProps) {
         </div>
       </section>
 
+      {/* Error Banner */}
+      {actionError && (
+        <div className="flex items-center justify-between gap-4 rounded-3xl border border-red-300/90 bg-red-50/90 px-5 py-3.5 text-xs text-red-900 shadow-sm backdrop-blur-sm">
+          <span>{actionError}</span>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="cursor-pointer rounded-full border border-red-300 bg-white px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-red-900 transition-colors hover:bg-red-100"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Stats */}
+      <div className="rounded-[1.75rem] border border-rule/70 bg-paper/70 p-2 shadow-xs backdrop-blur-sm">
+        <PressStatsBar {...stats} />
+      </div>
+
       {/* Filter & Search Bar */}
-      <section className="flex flex-col justify-between gap-4 border-b border-rule pb-4 lg:flex-row lg:items-center">
+      <section className="flex flex-col justify-between gap-3.5 rounded-[1.75rem] border border-rule/80 bg-paper-subtle/50 p-3 shadow-xs backdrop-blur-md lg:flex-row lg:items-center">
         <div
-          className="flex flex-wrap gap-1"
+          className="flex flex-wrap items-center gap-1.5 rounded-full bg-paper/80 p-1 ring-1 ring-rule/60"
           role="tablist"
           aria-label="Filter press by format"
         >
           {(
             [
-              { key: "ALL", label: "All Formats" },
-              { key: "ARTICLE", label: "Articles" },
-              { key: "VIDEO", label: "Videos" },
+              { key: "ALL", label: "All Formats", count: stats.total },
+              { key: "ARTICLE", label: "Articles", count: stats.articles },
+              { key: "VIDEO", label: "Videos", count: stats.videos },
             ] as const
           ).map((tab) => {
             const active = typeFilter === tab.key;
@@ -256,483 +197,84 @@ export default function AdminPressClient({ items }: AdminPressClientProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTypeFilter(tab.key)}
-                className={`cursor-pointer border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
+                className={`cursor-pointer rounded-full px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] transition-all duration-200 ${
                   active
-                    ? "border-ink bg-ink text-paper"
-                    : "border-transparent text-ink-muted hover:border-rule hover:bg-paper-subtle/60 hover:text-ink"
+                    ? "bg-ink text-paper shadow-sm"
+                    : "text-ink-muted hover:bg-paper-subtle hover:text-ink"
                 }`}
               >
-                {tab.label} ({counts[tab.key]})
+                {tab.label} ({tab.count})
               </button>
             );
           })}
         </div>
 
-        <div className="relative w-full lg:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search headline, outlet, topic..."
-            className="h-9 w-full border border-rule bg-paper pl-9 pr-3 text-xs text-ink placeholder:text-ink-muted/70 focus:border-ink focus:outline-none"
-          />
-        </div>
-      </section>
-
-      {/* Editorial Ledger */}
-      <section className="border border-rule bg-paper">
-        {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <Newspaper className="mb-3 h-6 w-6 text-ink-muted/60" />
-            <p className="font-serif text-xl text-ink">No press links found</p>
-            <p className="mt-1 max-w-xs text-xs text-ink-muted">
-              {items.length === 0
-                ? "Add an external article or video recording to populate the press archive."
-                : "Try clearing your search or switching format tabs."}
-            </p>
-            {items.length === 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => openCreate("ARTICLE")}
-                className="mt-5 cursor-pointer rounded-none border-rule font-mono text-[10px] uppercase tracking-[0.16em]"
+        <div className="flex items-center gap-2">
+          <div className="relative w-full lg:w-72">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search headline, outlet, topic..."
+              className="h-10 w-full rounded-full border border-rule/80 bg-paper pl-9 pr-8 text-xs text-ink shadow-inner placeholder:text-ink-muted/70 transition-colors focus:border-ink focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 text-ink-muted hover:bg-paper-subtle hover:text-ink"
               >
-                Add First Link
-              </Button>
+                <X className="h-3 w-3" />
+              </button>
             )}
           </div>
-        ) : (
-          <ul className="divide-y divide-rule">
-            {filtered.map((item) => {
-              const domain = getDomain(item.url);
-              const ytId =
-                item.type === "VIDEO" ? getYouTubeId(item.url) : null;
-              const durationLabel = formatDuration(item.durationSec);
-
-              return (
-                <li
-                  key={item.id}
-                  className="group flex flex-col justify-between gap-5 px-6 py-5 transition-colors hover:bg-paper-subtle/40 lg:flex-row lg:items-center"
-                >
-                  <div className="flex min-w-0 items-start gap-4">
-                    <div className="relative mt-0.5 flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden border border-rule bg-paper-subtle/60">
-                      {item.thumbnailUrl ? (
-                        <img
-                          src={item.thumbnailUrl}
-                          alt={item.title}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : ytId ? (
-                        <img
-                          src={`https://img.youtube.com/vi/${ytId}/mqdefault.jpg`}
-                          alt={item.title}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : item.type === "VIDEO" ? (
-                        <Play className="h-4 w-4 text-accent" />
-                      ) : (
-                        <FileText className="h-4 w-4 text-ink-muted" />
-                      )}
-                    </div>
-
-                    <div className="min-w-0 space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
-                        <span className="border border-rule bg-paper px-2 py-0.5 text-accent">
-                          {item.type}
-                        </span>
-                        {item.isFeatured && (
-                          <span className="inline-flex items-center gap-1 border border-accent/40 bg-paper px-2 py-0.5 text-accent">
-                            <Star className="h-2.5 w-2.5 fill-current" />
-                            Featured
-                          </span>
-                        )}
-                        {item.isBroken && (
-                          <span className="inline-flex items-center gap-1 border border-red-300 bg-red-50 px-2 py-0.5 text-red-700">
-                            <AlertTriangle className="h-2.5 w-2.5" />
-                            Link Issue
-                            {item.httpStatus ? ` (${item.httpStatus})` : ""}
-                          </span>
-                        )}
-                        <span>{item.outlet}</span>
-                        <span>· {domain}</span>
-                        {durationLabel && <span>· {durationLabel}</span>}
-                        {item.topic && <span>· {item.topic}</span>}
-                        <span>· {formatDate(item.publishedDate)}</span>
-                      </div>
-
-                      <h3 className="font-serif text-lg leading-snug text-ink group-hover:text-accent">
-                        {item.title}
-                      </h3>
-
-                      {item.summary && (
-                        <p className="line-clamp-2 max-w-2xl text-xs leading-relaxed text-ink-muted">
-                          {item.summary}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex shrink-0 flex-wrap items-center gap-2.5 lg:justify-end">
-                    <span
-                      className={`border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] ${
-                        item.status === "PUBLISHED"
-                          ? "border-ink/20 bg-ink text-paper"
-                          : "border-rule bg-paper-subtle text-ink-muted"
-                      }`}
-                    >
-                      {item.status}
-                    </span>
-
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      nativeButton={false}
-                      render={
-                        <Link
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        />
-                      }
-                      className="h-8 rounded-none px-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted hover:text-ink"
-                    >
-                      <span>Open</span>
-                      <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
-                    </Button>
-
-                    {!item.isFeatured && (
-                      <button
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => handleFeature(item.id)}
-                        className="cursor-pointer border border-rule bg-paper px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted hover:border-ink hover:text-accent disabled:opacity-50"
-                      >
-                        Feature
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => openEdit(item)}
-                      className="inline-flex cursor-pointer items-center gap-1 border border-rule bg-paper px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink hover:border-ink"
-                    >
-                      <Pencil className="h-3 w-3" />
-                      Edit
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isPending}
-                      onClick={() => handleToggleStatus(item)}
-                      className="cursor-pointer border border-rule bg-paper px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted hover:border-ink hover:text-ink disabled:opacity-50"
-                    >
-                      {item.status === "PUBLISHED" ? "Unpublish" : "Publish"}
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isPending}
-                      onClick={() => handleDelete(item.id)}
-                      className="cursor-pointer p-1.5 text-ink-muted transition-colors hover:text-red-700 disabled:opacity-50"
-                      aria-label={`Delete ${item.title}`}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+          <span className="hidden rounded-full border border-rule/70 bg-paper px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted sm:inline-block">
+            {filtered.length} shown
+          </span>
+        </div>
       </section>
 
-      {/* Slow Slide-Over Add / Edit Drawer */}
-      <div
-        className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-500 ease-in-out ${
-          drawerOpen
-            ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-0"
-        }`}
-        role="dialog"
-        aria-modal={drawerOpen}
-        aria-hidden={!drawerOpen}
-        aria-labelledby="press-drawer-title"
-      >
-        <div
-          onClick={() => setDrawerOpen(false)}
-          className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"
-        />
-
-        <div
-          className={`relative flex h-full w-full max-w-lg flex-col border-l border-rule bg-paper transition-transform duration-500 ease-in-out ${
-            drawerOpen ? "translate-x-0" : "translate-x-full"
-          }`}
-        >
-          <div className="flex items-center justify-between border-b border-rule px-6 py-4">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">
-                Syndication Desk
-              </p>
-              <h3
-                id="press-drawer-title"
-                className="font-serif text-xl text-ink"
-              >
-                {editingItem ? "Edit Press Link" : "Add Press Link"}
-              </h3>
-            </div>
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(false)}
-              className="cursor-pointer p-1.5 text-ink-muted hover:text-ink"
-              aria-label="Close drawer"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          <form
-            key={editingItem?.id ?? `new-${draftType}`}
-            action={handleSave}
-            className="flex flex-1 flex-col justify-between overflow-y-auto px-6 py-6"
-          >
-            <div className="space-y-5">
-              {editingItem && (
-                <input type="hidden" name="id" value={editingItem.id} />
-              )}
-
-              {formError && (
-                <p className="border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-800">
-                  {formError}
-                </p>
-              )}
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="press-type"
-                    className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
-                  >
-                    Format *
-                  </label>
-                  <select
-                    id="press-type"
-                    name="type"
-                    value={draftType}
-                    onChange={(e) =>
-                      setDraftType(
-                        e.target.value === "VIDEO" ? "VIDEO" : "ARTICLE",
-                      )
-                    }
-                    className="h-9 w-full border border-rule bg-paper px-3 font-mono text-xs uppercase text-ink focus:border-ink focus:outline-none"
-                  >
-                    <option value="ARTICLE">Online Article</option>
-                    <option value="VIDEO">Video / Broadcast</option>
-                  </select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="press-status"
-                    className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
-                  >
-                    Status
-                  </label>
-                  <select
-                    id="press-status"
-                    name="status"
-                    defaultValue={editingItem?.status ?? "PUBLISHED"}
-                    className="h-9 w-full border border-rule bg-paper px-3 font-mono text-xs uppercase text-ink focus:border-ink focus:outline-none"
-                  >
-                    <option value="PUBLISHED">Published</option>
-                    <option value="DRAFT">Draft</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="press-title"
-                  className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
-                >
-                  Headline / Title *
-                </label>
-                <input
-                  id="press-title"
-                  name="title"
-                  required
-                  defaultValue={editingItem?.title ?? ""}
-                  placeholder={
-                    draftType === "VIDEO"
-                      ? "Keynote Address on African Energy Security"
-                      : "Dr. Godswill Ihetu on Energy Transition"
-                  }
-                  className="h-10 w-full border border-rule bg-paper px-3 font-serif text-base text-ink focus:border-ink focus:outline-none"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="press-url"
-                  className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
-                >
-                  URL (Article or Video) *
-                </label>
-                <div className="relative">
-                  <input
-                    id="press-url"
-                    name="url"
-                    type="url"
-                    required
-                    value={draftUrl}
-                    onChange={(e) => setDraftUrl(e.target.value)}
-                    placeholder="https://www.youtube.com/watch?v=... or https://..."
-                    className="h-9 w-full border border-rule bg-paper pl-3 pr-9 font-mono text-xs text-ink focus:border-ink focus:outline-none"
-                  />
-                  <ExternalLink className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
-                </div>
-              </div>
-
-              {previewYtId && (
-                <div className="overflow-hidden border border-rule bg-paper-subtle/50">
-                  <img
-                    src={`https://img.youtube.com/vi/${previewYtId}/hqdefault.jpg`}
-                    alt="Video thumbnail preview"
-                    className="aspect-video w-full object-cover"
-                  />
-                  <p className="border-t border-rule px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-                    YouTube Thumbnail Preview
-                  </p>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="press-outlet"
-                    className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
-                  >
-                    Outlet / Channel *
-                  </label>
-                  <input
-                    id="press-outlet"
-                    name="outlet"
-                    required
-                    defaultValue={editingItem?.outlet ?? ""}
-                    placeholder="BusinessDay, Channels TV, YouTube"
-                    className="h-9 w-full border border-rule bg-paper px-3 text-xs text-ink focus:border-ink focus:outline-none"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="press-date"
-                    className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
-                  >
-                    Publication Date
-                  </label>
-                  <input
-                    id="press-date"
-                    name="publishedDate"
-                    type="date"
-                    defaultValue={toDateInput(
-                      editingItem?.publishedDate ?? null,
-                    )}
-                    className="h-9 w-full border border-rule bg-paper px-3 font-mono text-xs text-ink focus:border-ink focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="press-topic"
-                    className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
-                  >
-                    Topic
-                  </label>
-                  <input
-                    id="press-topic"
-                    name="topic"
-                    defaultValue={editingItem?.topic ?? ""}
-                    placeholder="Energy Policy, Leadership"
-                    className="h-9 w-full border border-rule bg-paper px-3 text-xs text-ink focus:border-ink focus:outline-none"
-                  />
-                </div>
-
-                {draftType === "VIDEO" && (
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="press-duration"
-                      className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
-                    >
-                      Duration (seconds)
-                    </label>
-                    <input
-                      id="press-duration"
-                      name="durationSec"
-                      type="number"
-                      min={1}
-                      defaultValue={editingItem?.durationSec ?? ""}
-                      placeholder="1840"
-                      className="h-9 w-full border border-rule bg-paper px-3 font-mono text-xs text-ink focus:border-ink focus:outline-none"
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="press-summary"
-                  className="block font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted"
-                >
-                  Summary / Quote
-                </label>
-                <textarea
-                  id="press-summary"
-                  name="summary"
-                  rows={4}
-                  defaultValue={editingItem?.summary ?? ""}
-                  placeholder="Short context or pull-quote for the press archive."
-                  className="w-full border border-rule bg-paper px-3 py-2 text-xs leading-relaxed text-ink focus:border-ink focus:outline-none"
-                />
-              </div>
-
-              <label className="flex cursor-pointer items-center gap-3 border border-rule bg-paper-subtle/50 px-4 py-3">
-                <input
-                  type="checkbox"
-                  name="isFeatured"
-                  defaultChecked={editingItem?.isFeatured ?? false}
-                  className="h-4 w-4 accent-ink"
-                />
-                <span className="text-xs text-ink">
-                  Pin as <strong>Featured Press</strong> spotlight item
-                </span>
-              </label>
-            </div>
-
-            <div className="mt-8 flex items-center justify-end gap-3 border-t border-rule pt-4">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setDrawerOpen(false)}
-                className="h-9 cursor-pointer rounded-none border-rule px-4 font-mono text-[10px] uppercase tracking-[0.16em]"
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                size="sm"
-                disabled={isPending}
-                className="h-9 cursor-pointer rounded-none bg-ink px-5 font-mono text-[10px] uppercase tracking-[0.16em] text-paper hover:bg-accent disabled:opacity-60"
-              >
-                {isPending ? "Saving..." : "Save Link"}
-              </Button>
-            </div>
-          </form>
+      {/* Ledger */}
+      {isLoading && items.length === 0 ? (
+        <div className="space-y-3 rounded-[2rem] border border-rule/80 bg-paper/60 p-5">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="h-24 animate-pulse rounded-3xl border border-rule/60 bg-paper-subtle/60"
+            />
+          ))}
         </div>
-      </div>
+      ) : (
+        <div className="rounded-[2rem] border border-rule/75 bg-paper/60 p-2 shadow-xs">
+          <PressLedgerList
+            items={filtered}
+            hasAnyItems={items.length > 0}
+            isMutating={isMutating}
+            onCreate={() => openCreate("ARTICLE")}
+            onEdit={(item) => {
+              setEditingItem(item);
+              setDrawerOpen(true);
+            }}
+            onFeature={(id) => updatePress.mutate({ id, isFeatured: true })}
+            onToggleStatus={(item) =>
+              updatePress.mutate({
+                id: item.id,
+                status: item.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED",
+              })
+            }
+            onDelete={(id) => deletePress.mutate(id)}
+          />
+        </div>
+      )}
+
+      <PressDrawerForm
+        open={drawerOpen}
+        editingItem={editingItem}
+        defaultType={defaultType}
+        onClose={() => setDrawerOpen(false)}
+      />
     </div>
   );
 }

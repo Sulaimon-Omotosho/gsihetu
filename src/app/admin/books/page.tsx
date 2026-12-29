@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { prisma, requireAdmin } from "@/lib/auth";
 import AdminBooksClient from "@/components/admin/AdminBooksClient";
+import type { BookPublishStatus, BookRecord } from "@/hooks/use-books";
 
 export const metadata: Metadata = {
   title: "Books & Catalog",
@@ -19,9 +20,9 @@ export default async function AdminBooksPage() {
     ],
     select: {
       id: true,
+      slug: true,
       title: true,
       subtitle: true,
-      slug: true,
       synopsis: true,
       publisher: true,
       imprint: true,
@@ -33,42 +34,26 @@ export default async function AdminBooksPage() {
       buyOrRefUrl: true,
       status: true,
       coverId: true,
+      createdAt: true,
+      updatedAt: true,
       cover: {
-        select: {
-          url: true,
-        },
+        select: { id: true, url: true, altText: true },
       },
     },
   });
 
+  const serialized: BookRecord[] = books.map((book) => ({
+    ...book,
+    status: String(book.status) as BookPublishStatus,
+    publishedDate: book.publishedDate ? book.publishedDate.toISOString() : null,
+    createdAt: book.createdAt.toISOString(),
+    updatedAt: book.updatedAt.toISOString(),
+  }));
+
   const mainBookId =
-    books.find((book) => book.status === "PUBLISHED")?.id ??
-    books[0]?.id ??
+    serialized.find((book) => book.status === "PUBLISHED")?.id ??
+    serialized[0]?.id ??
     null;
 
-  return (
-    <AdminBooksClient
-      mainBookId={mainBookId}
-      books={books.map((book) => ({
-        id: book.id,
-        title: book.title,
-        subtitle: book.subtitle,
-        slug: book.slug,
-        synopsis: book.synopsis,
-        publisher: book.publisher,
-        imprint: book.imprint,
-        edition: book.edition,
-        isbn10: book.isbn10,
-        isbn13: book.isbn13,
-        pageCount: book.pageCount,
-        publishedDate: book.publishedDate
-          ? book.publishedDate.toISOString()
-          : null,
-        buyOrRefUrl: book.buyOrRefUrl,
-        status: String(book.status),
-        coverId: book.coverId,
-        coverUrl: book.cover?.url ?? null,
-      }))}
-    />
-  );
+  return <AdminBooksClient initialBooks={serialized} mainBookId={mainBookId} />;
 }

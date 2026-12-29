@@ -1,17 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import ChapterStrip, { type ChapterItem } from "@/components/ChapterStrip";
+import ClimateChampionSection from "@/components/ClimateChampionSection";
+import BookLibrarySection from "@/components/public/BookLibrarySection";
+import { LatestPostsBand } from "@/components/LatestPostsBand";
+import { FieldStrip } from "@/components/public/field-strip/FieldStrip";
 import {
-  FieldStrip,
   TestimonialsBand,
   type TestimonialItem,
-} from "@/components/RecordSections";
+} from "@/components/public/testimonials";
 import { cn } from "@/lib/utils";
-import ClimateChampionSection from "@/components/ClimateChampionSection";
-import BookLibrarySection from "@/components/BooksLibrarySection";
-import { LatestPostsBand } from "@/components/LatestPostsBand";
 
 const chapters: ChapterItem[] = [
   {
@@ -68,51 +68,77 @@ const testimonials: TestimonialItem[] = [
 
 export default function HomePage() {
   return (
-    <div className="w-full">
-      {/* Full-width Hero (aligned inner track) */}
-      <section className="w-full border-b border-rule bg-paper">
-        <div className="mx-auto grid max-w-6xl items-end gap-10 px-6 pt-12 pb-16 md:grid-cols-12 md:pt-16 md:pb-24">
+    <div className="w-full overflow-x-clip bg-paper text-ink">
+      {/* Full-width Hero */}
+      <section className="relative w-full border-b border-rule bg-linear-to-b from-paper via-paper to-paper-subtle/45">
+        <div className="pointer-events-none absolute -top-28 right-12 h-80 w-80 rounded-full bg-accent/8 blur-3xl" />
+
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-6 pt-10 pb-16 md:grid-cols-12 md:pt-14 md:pb-24">
           <div className="space-y-6 md:col-span-7">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-ink-muted">
-              Oil Veteran · Executive · Author
-            </p>
-            <h1 className="font-serif text-5xl leading-[0.98] tracking-tight text-ink sm:text-6xl lg:text-7xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-rule/90 bg-paper-subtle/75 px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-ink-muted shadow-2xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              <span>Oil Veteran · Executive · Author</span>
+            </div>
+
+            <h1 className="font-serif text-5xl leading-[0.96] tracking-tight text-ink sm:text-6xl lg:text-7xl">
               Dr. Godswill Sunday
               <span className="block italic text-accent">Ihetu</span>
             </h1>
-            <p className="max-w-xl font-serif text-2xl leading-snug text-ink">
+
+            <p className="max-w-xl font-serif text-2xl leading-snug text-ink/95 sm:text-[26px]">
               Measured in records, not slogans.
             </p>
+
             <p className="max-w-xl text-base leading-relaxed text-ink-muted">
               Former Managing Director of NNPC and author of{" "}
               <span className="italic text-ink">Quest for Green</span>. Every
               date, mandate, and publication on this site is built to link back
               to a verifiable source.
             </p>
-            <div className="flex flex-wrap gap-4 pt-2">
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 href="/story"
                 className={cn(
                   buttonVariants({ size: "lg" }),
-                  "group inline-flex cursor-pointer items-center gap-1.5 rounded-none bg-accent px-5 text-xs font-medium uppercase tracking-[0.16em] text-paper transition-[border-radius,background-color] duration-300 ease-out hover:rounded-[28px] hover:bg-accent-hover",
+                  "group inline-flex cursor-pointer items-center gap-2 rounded-full bg-accent px-6 text-xs font-medium uppercase tracking-[0.16em] text-paper shadow-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-md",
                 )}
               >
-                Know the man
+                <span>Know the man</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1" />
+              </Link>
+
+              <Link
+                href="/books"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "lg" }),
+                  "inline-flex items-center gap-2 rounded-full border-rule bg-paper/90 px-6 text-xs font-medium uppercase tracking-[0.16em] text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-ink hover:bg-paper-subtle",
+                )}
+              >
+                <BookOpen className="h-3.5 w-3.5 text-accent" />
+                <span>Quest for Green</span>
               </Link>
             </div>
           </div>
 
           <div className="md:col-span-5">
-            <div className="relative aspect-4/5 overflow-hidden border border-rule bg-paper-subtle">
-              <Image
-                src="/assets/image5.jpg"
-                alt="Portrait of Dr. Godswill Ihetu"
-                fill
-                priority
-                sizes="(max-width: 768px) 100vw, 40vw"
-                className="object-cover object-top grayscale contrast-105"
-              />
+            <div className="group relative rounded-[2rem] border border-rule/90 bg-paper-subtle/60 p-2.5 shadow-[0_24px_60px_-24px_rgba(26,26,24,0.28)]">
+              <div className="relative aspect-4/5 overflow-hidden rounded-[1.5rem] border border-rule/70 bg-paper-subtle">
+                <Image
+                  src="/assets/image5.jpg"
+                  alt="Portrait of Dr. Godswill Ihetu"
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, 40vw"
+                  className="object-cover object-top grayscale contrast-105 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/75 via-black/25 to-transparent p-5">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white/90 backdrop-blur-sm">
+                    <Sparkles className="h-3 w-3 text-emerald-300" />
+                    <span>Primary Dossier Portrait</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -129,80 +155,30 @@ export default function HomePage() {
 
         <LatestPostsBand />
         <BookLibrarySection />
-        <FieldStrip
-          eyebrow="In the press"
-          headline="Articles, interviews, and dispatches"
-          ctaLabel="Press archive"
+        <FieldStrip />
+
+        <TestimonialsBand
+          items={testimonials}
+          eyebrow="Testimonials"
+          headline="What people said of him"
+          ctaLabel="Read all the testimonials"
           ctaHref="/press"
-          articles={[
-            {
-              id: "art-1",
-              publication: "Archive Draft",
-              date: "Pending source",
-              title: "Add verified article headline and outlet",
-              excerpt:
-                "Replace with a verified summary once the primary link is confirmed.",
-              href: "/press",
-              imageSrc: "/assets/image1.jpg",
-            },
-            {
-              id: "art-2",
-              publication: "Archive Draft",
-              date: "Pending source",
-              title: "Add verified energy-sector profile",
-              excerpt:
-                "Keep publication dates and citations aligned with the press dossier.",
-              href: "/press",
-              imageSrc: "/assets/image2.jpg",
-            },
-            {
-              id: "art-3",
-              publication: "Archive Draft",
-              date: "Pending source",
-              title: "Add verified commentary or op-ed",
-              excerpt:
-                "Link directly to the canonical article URL when available.",
-              href: "/press",
-              imageSrc: "/assets/image3.jpg",
-            },
-          ]}
-          videos={[
-            {
-              id: "vid-1",
-              outlet: "Broadcast Archive",
-              date: "Pending source",
-              duration: "—",
-              title: "Add verified television or panel interview",
-              thumbnailSrc: "/assets/image4.jpg",
-              href: "/press",
-            },
-            {
-              id: "vid-2",
-              outlet: "Forum Recording",
-              date: "Pending source",
-              duration: "—",
-              title: "Add verified keynote or transition briefing",
-              thumbnailSrc: "/assets/image5.jpg",
-              href: "/press",
-            },
-          ]}
         />
 
-        <TestimonialsBand items={testimonials} />
-
-        {/* Lately + Ask AI band */}
         <ClimateChampionSection />
       </div>
 
       {/* Full-width closing manifesto band */}
-      <section className="w-full border-t border-rule bg-paper-subtle/40 py-20 text-center">
+      <section className="w-full border-t border-rule bg-paper-subtle/40 py-16 md:py-20">
         <div className="mx-auto max-w-6xl px-6">
-          <p className="font-serif text-3xl italic text-ink md:text-5xl">
-            Clarity endures.
-          </p>
-          <p className="mt-3 text-xs uppercase tracking-[0.2em] text-ink-muted">
-            — GSIhetu Archive
-          </p>
+          <div className="rounded-[2rem] border border-rule/80 bg-linear-to-b from-paper to-paper-subtle/70 px-6 py-14 text-center shadow-2xs sm:px-12">
+            <p className="font-serif text-3xl italic tracking-tight text-ink md:text-5xl">
+              Clarity endures.
+            </p>
+            <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.22em] text-ink-muted">
+              — GSIhetu Archive
+            </p>
+          </div>
         </div>
       </section>
     </div>

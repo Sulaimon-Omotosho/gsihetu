@@ -10,18 +10,25 @@ async function ArticleLoader({ params }: WordArticlePageProps) {
   return <WordArticleClient slug={slug} />;
 }
 
+export function ReaderSkeleton() {
+  return (
+    <div className="min-h-screen w-full bg-paper px-6 py-16">
+      <div className="mx-auto max-w-5xl space-y-8">
+        <div className="h-72 animate-pulse rounded-[2rem] border border-rule bg-paper-subtle/80" />
+        <div className="aspect-video w-full animate-pulse rounded-[2rem] border border-rule bg-paper-subtle/60" />
+        <div className="mx-auto max-w-3xl space-y-4">
+          <div className="h-6 w-2/3 animate-pulse rounded-full bg-paper-subtle" />
+          <div className="h-4 w-full animate-pulse rounded-full bg-paper-subtle/80" />
+          <div className="h-4 w-5/6 animate-pulse rounded-full bg-paper-subtle/80" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function WordArticlePage({ params }: WordArticlePageProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen w-full bg-paper px-6 py-20">
-          <div className="mx-auto max-w-5xl space-y-8">
-            <div className="h-64 animate-pulse rounded-3xl border border-rule bg-paper-subtle" />
-            <div className="h-96 animate-pulse rounded-3xl border border-rule bg-paper-subtle/70" />
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<ReaderSkeleton />}>
       <ArticleLoader params={params} />
     </Suspense>
   );
