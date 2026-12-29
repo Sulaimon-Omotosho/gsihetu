@@ -35,7 +35,7 @@ interface AdminCacheWordRecord {
   scheduledFor: string | null;
   createdAt: string;
   updatedAt: string;
-  cover: { id: string; url: string; alt: string | null } | null;
+  cover: { id: string; url: string; altText: string | null } | null;
 }
 
 async function loadAdminWordsForCache(): Promise<AdminCacheWordRecord[]> {
@@ -62,7 +62,7 @@ async function loadAdminWordsForCache(): Promise<AdminCacheWordRecord[]> {
       scheduledFor: true,
       createdAt: true,
       updatedAt: true,
-      cover: { select: { id: true, url: true, alt: true } },
+      cover: { select: { id: true, url: true, altText: true } },
       author: { select: { name: true, email: true } },
     },
   });

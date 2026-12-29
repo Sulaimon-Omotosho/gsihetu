@@ -148,7 +148,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             action: "CREATE",
             entityType: "USER",
             entityId: account.providerAccountId,
-            metaJson: JSON.stringify({ provider: account.provider }),
+            snapshot: JSON.stringify({ provider: account.provider }),
+            // metaJson: JSON.stringify({ provider: account.provider }),
           },
         })
         .catch(() => {
