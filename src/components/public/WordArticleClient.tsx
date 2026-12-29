@@ -93,7 +93,7 @@ export default function WordArticleClient({ slug }: { slug: string }) {
   if (isError || !post) {
     return (
       <div className="min-h-[70vh] w-full bg-paper px-6 py-20">
-        <div className="mx-auto max-w-2xl rounded-[2rem] border border-rule bg-gradient-to-b from-paper-subtle/75 to-paper p-10 text-center shadow-sm">
+        <div className="mx-auto max-w-2xl rounded-[2rem] border border-rule bg-linear-to-b from-paper-subtle/75 to-paper p-10 text-center shadow-sm">
           <p className="font-serif text-3xl text-ink">Essay not available</p>
           <p className="mt-2 text-sm text-ink-muted">
             {error?.message ||
@@ -137,7 +137,7 @@ export default function WordArticleClient({ slug }: { slug: string }) {
         className="fixed top-0 left-0 z-50 h-1 w-full bg-transparent"
       >
         <div
-          className="h-full bg-gradient-to-r from-emerald-400 via-accent to-emerald-300 transition-[width] duration-150 ease-out"
+          className="h-full bg-linear-to-r from-emerald-400 via-accent to-emerald-300 transition-[width] duration-150 ease-out"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -146,11 +146,11 @@ export default function WordArticleClient({ slug }: { slug: string }) {
       <section className="relative w-full overflow-hidden border-b border-rule bg-ink text-paper">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-emerald-400/12 blur-3xl"
+          className="pointer-events-none absolute -top-24 left-1/2 h-72 w-2xl -translate-x-1/2 rounded-full bg-emerald-400/12 blur-3xl"
         />
 
         <div className="relative mx-auto max-w-5xl px-6 py-12 md:py-16">
-          <div className="rounded-[2rem] border border-white/12 bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-6 shadow-2xl shadow-black/30 backdrop-blur-md sm:p-10">
+          <div className="rounded-[2rem] border border-white/12 bg-linear-to-b from-white/6 to-white/2 p-6 shadow-2xl shadow-black/30 backdrop-blur-md sm:p-10">
             <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
               <Link
                 href="/words"
@@ -264,7 +264,7 @@ export default function WordArticleClient({ slug }: { slug: string }) {
           <RevealOnScroll>
             <section
               aria-label="Source citation"
-              className="space-y-3 rounded-[2rem] border border-rule bg-gradient-to-b from-paper-subtle/70 to-paper-subtle/35 p-6 shadow-2xs sm:p-8"
+              className="space-y-3 rounded-[2rem] border border-rule bg-linear-to-b from-paper-subtle/70 to-paper-subtle/35 p-6 shadow-2xs sm:p-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-3.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-accent">
@@ -285,7 +285,7 @@ export default function WordArticleClient({ slug }: { slug: string }) {
       {nextPost && nextPost.slug !== post.slug && (
         <section className="w-full border-t border-rule bg-ink text-paper">
           <div className="mx-auto max-w-5xl px-6 py-14">
-            <div className="grid gap-8 rounded-[2rem] border border-white/12 bg-gradient-to-r from-white/[0.06] via-white/[0.03] to-emerald-400/[0.05] p-7 sm:p-9 lg:grid-cols-12 lg:items-center">
+            <div className="grid gap-8 rounded-[2rem] border border-white/12 bg-linear-to-r from-white/6 via-white/3 to-emerald-400/5 p-7 sm:p-9 lg:grid-cols-12 lg:items-center">
               <div className="space-y-2.5 lg:col-span-8">
                 <p className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/25 bg-emerald-400/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-emerald-300">
                   Next in Words

@@ -15,6 +15,7 @@ import {
   toggleUserActiveAction,
   upsertUserAction,
 } from "@/app/admin/users/actions";
+import Image from "next/image";
 
 export interface UserRow {
   id: string;
@@ -293,9 +294,11 @@ export default function AdminUsersClient({
                       <div className="flex items-center gap-3.5">
                         <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden border border-rule bg-paper-subtle/70 font-mono text-[10px] uppercase text-ink">
                           {user.image ? (
-                            <img
+                            <Image
                               src={user.image}
                               alt={user.name ?? user.email}
+                              width={36}
+                              height={36}
                               className="h-full w-full object-cover"
                             />
                           ) : (

@@ -31,6 +31,8 @@ export default async function AdminBooksPage() {
       isbn13: true,
       pageCount: true,
       publishedDate: true,
+      publishedAt: true,
+      scheduledFor: true,
       buyOrRefUrl: true,
       status: true,
       coverId: true,
@@ -46,6 +48,8 @@ export default async function AdminBooksPage() {
     ...book,
     status: String(book.status) as BookPublishStatus,
     publishedDate: book.publishedDate ? book.publishedDate.toISOString() : null,
+    publishedAt: book.publishedAt ? book.publishedAt.toISOString() : null,
+    scheduledFor: book.scheduledFor ? book.scheduledFor.toISOString() : null,
     createdAt: book.createdAt.toISOString(),
     updatedAt: book.updatedAt.toISOString(),
   }));

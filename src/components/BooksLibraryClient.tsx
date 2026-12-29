@@ -109,7 +109,7 @@ export default function BooksLibraryClient({
         flagshipBook && (
           <section
             id={flagshipBook.slug}
-            className="w-full scroll-mt-24 border-b border-rule/80 bg-gradient-to-b from-paper-subtle/55 via-paper-subtle/30 to-paper py-16 md:py-20"
+            className="w-full scroll-mt-24 border-b border-rule/80 bg-linear-to-b from-paper-subtle/55 via-paper-subtle/30 to-paper py-16 md:py-20"
           >
             <div className="mx-auto max-w-6xl px-6">
               <div className="grid gap-12 rounded-[2.25rem] border border-rule/85 bg-paper/80 p-6 shadow-[0_24px_60px_-30px_rgba(26,26,24,0.22)] backdrop-blur-xs sm:p-10 lg:grid-cols-12 lg:items-center">

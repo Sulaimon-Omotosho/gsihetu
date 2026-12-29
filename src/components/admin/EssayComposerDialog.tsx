@@ -101,6 +101,15 @@ function toMediaAsset(
     provider: isCloudinary ? "cloudinary" : "r2",
     key: key ?? url,
     url,
+    id: null,
+    altText: null,
+    credit: null,
+    focalPoint: null,
+    mimeType: null,
+    sizeBytes: null,
+    // provider: "cloudinary",
+    // key: "",
+    // url: ""
   };
 }
 

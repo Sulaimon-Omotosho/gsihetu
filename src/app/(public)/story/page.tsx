@@ -168,7 +168,7 @@ export default function StoryPage() {
           </div>
 
           <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
-            <div className="space-y-5 rounded-[2rem] border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm sm:p-8 lg:col-span-8">
+            <div className="space-y-5 rounded-[2rem] border border-white/10 bg-white/3 p-6 backdrop-blur-sm sm:p-8 lg:col-span-8">
               <h1 className="font-serif text-5xl leading-[0.98] tracking-tight text-white sm:text-6xl md:text-7xl">
                 The story,{" "}
                 <span className="italic text-emerald-300">
@@ -192,7 +192,7 @@ export default function StoryPage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-white/85 backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300/60 hover:bg-emerald-400 hover:text-[#091812]"
+                className="rounded-full border border-white/15 bg-white/6 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-white/85 backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300/60 hover:bg-emerald-400 hover:text-[#091812]"
               >
                 {item.label}
               </Link>
@@ -226,7 +226,7 @@ export default function StoryPage() {
                         className={cn(
                           "group rounded-3xl border p-6 transition-all duration-300 hover:-translate-y-0.5 sm:p-8",
                           isDark
-                            ? "border-white/12 bg-white/[0.03] hover:border-emerald-300/40 hover:bg-white/[0.06]"
+                            ? "border-white/12 bg-white/3 hover:border-emerald-300/40 hover:bg-white/6"
                             : "border-rule/90 bg-paper-subtle/45 hover:border-accent/50 hover:bg-paper hover:shadow-[0_18px_40px_-20px_rgba(26,26,24,0.2)]",
                         )}
                       >
@@ -271,7 +271,7 @@ export default function StoryPage() {
                     className={cn(
                       "space-y-4 rounded-[2rem] border p-6 sm:p-8",
                       isDark
-                        ? "border-white/15 bg-white/[0.04] backdrop-blur-sm"
+                        ? "border-white/15 bg-white/4 backdrop-blur-sm"
                         : "border-rule/90 bg-paper-subtle/60 shadow-2xs",
                     )}
                   >
@@ -334,7 +334,7 @@ export default function StoryPage() {
             className={cn(
               "flex flex-col items-start justify-between gap-8 rounded-[2rem] border p-6 sm:p-8 md:flex-row md:items-center",
               footerIsDark
-                ? "border-white/15 bg-white/[0.04]"
+                ? "border-white/15 bg-white/4"
                 : "border-rule/90 bg-paper shadow-2xs",
             )}
           >

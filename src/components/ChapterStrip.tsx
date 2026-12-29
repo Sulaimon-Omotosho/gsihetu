@@ -54,7 +54,7 @@ export default function ChapterStrip({
       </div>
 
       {/* Mobile: horizontal swipe strips; Desktop: expanding accordion strips */}
-      <div className="flex gap-3 overflow-x-auto pb-2 md:h-[28rem] md:gap-2 md:overflow-hidden md:rounded-[2rem] md:border md:border-rule/90 md:bg-paper-subtle/50 md:p-2 md:pb-2 md:shadow-[0_22px_52px_-28px_rgba(26,26,24,0.35)]">
+      <div className="flex gap-3 overflow-x-auto pb-2 md:h-112 md:gap-2 md:overflow-hidden md:rounded-[2rem] md:border md:border-rule/90 md:bg-paper-subtle/50 md:p-2 md:pb-2 md:shadow-[0_22px_52px_-28px_rgba(26,26,24,0.35)]">
         {visibleChapters.map((chapter, index) => {
           const src =
             chapter.imageSrc ?? fallbackAssets[index % fallbackAssets.length];
@@ -75,7 +75,7 @@ export default function ChapterStrip({
                 />
 
                 {/* Vertical gradient scrim so captions stay legible across thin & wide states */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/25" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-black/25" />
 
                 <div className="relative z-10 flex h-full flex-col justify-between p-5 text-white">
                   <div className="flex items-center justify-between gap-2 text-xs uppercase tracking-[0.2em] text-white/80">

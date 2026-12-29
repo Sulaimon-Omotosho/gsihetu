@@ -8,8 +8,6 @@ export default function AdminQueryProvider({
 }: {
   children: ReactNode;
 }) {
-  // useState ensures each user session gets its own QueryClient
-  // and doesn't lose the cache on re-renders
   const [queryClient] = useState(
     () =>
       new QueryClient({

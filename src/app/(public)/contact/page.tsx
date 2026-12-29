@@ -32,7 +32,7 @@ export default function ContactPage() {
             </Badge>
           </div>
 
-          <div className="grid gap-8 rounded-[2rem] border border-white/12 bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-6 shadow-2xl shadow-black/30 backdrop-blur-md sm:p-10 lg:grid-cols-12 lg:items-end">
+          <div className="grid gap-8 rounded-[2rem] border border-white/12 bg-linear-to-b from-white/6 to-white/2 p-6 shadow-2xl shadow-black/30 backdrop-blur-md sm:p-10 lg:grid-cols-12 lg:items-end">
             <div className="space-y-4 lg:col-span-8">
               <h1 className="font-serif text-5xl leading-[0.98] tracking-tight text-white sm:text-6xl md:text-7xl">
                 Contact{" "}

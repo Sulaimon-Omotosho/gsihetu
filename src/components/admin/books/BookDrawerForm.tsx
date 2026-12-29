@@ -43,6 +43,15 @@ function toMediaAsset(
     provider: url.includes("res.cloudinary.com") ? "cloudinary" : "r2",
     key: key ?? url,
     url,
+    id: null,
+    altText: null,
+    credit: null,
+    focalPoint: null,
+    mimeType: null,
+    sizeBytes: null,
+    // provider: "cloudinary",
+    // key: "",
+    // url: ""
   };
 }
 
@@ -237,15 +246,6 @@ export function BookDrawerForm({
                     coverImageUrl: asset.url,
                     coverImageKey: asset.key,
                     coverAltText: p.coverAltText ?? p.title.trim(),
-                  }))
-                }
-                onClear={() =>
-                  patchState((p) => ({
-                    ...p,
-                    coverId: null,
-                    coverImageUrl: null,
-                    coverImageKey: null,
-                    coverAltText: null,
                   }))
                 }
               />

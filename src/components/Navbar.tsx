@@ -23,11 +23,11 @@ const primaryLinks = [
   { href: "/contact", label: "Contact" },
 ];
 
-const utilityLinks = [
-  { href: "/books#quest-for-green", label: "Quest for Green" },
-  { href: "/press#kit", label: "Press Kit" },
-  { href: "/contact#speaking", label: "Speaking Inquiries" },
-];
+// const utilityLinks = [
+//   { href: "/books#quest-for-green", label: "Quest for Green" },
+//   { href: "/press#kit", label: "Press Kit" },
+//   { href: "/contact#speaking", label: "Speaking Inquiries" },
+// ];
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -118,7 +118,7 @@ export default function Navbar() {
               {/* Foreground content layer */}
               <div className="relative z-10 mx-auto flex h-full w-full max-w-6xl flex-col justify-between px-6 py-5">
                 {/* Overlay Top Pill Bar */}
-                <div className="flex h-14 items-center justify-between rounded-full border border-white/12 bg-white/[0.04] px-5 backdrop-blur-md">
+                <div className="flex h-14 items-center justify-between rounded-full border border-white/12 bg-white/4 px-5 backdrop-blur-md">
                   <Link
                     href="/"
                     onClick={() => setOpen(false)}
@@ -133,7 +133,7 @@ export default function Navbar() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-9 cursor-pointer gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-[11px] font-medium uppercase tracking-[0.18em] text-white/85 transition-all hover:border-white/35 hover:bg-white/15 hover:text-white"
+                        className="h-9 cursor-pointer gap-2 rounded-full border border-white/15 bg-white/6 px-4 text-[11px] font-medium uppercase tracking-[0.18em] text-white/85 transition-all hover:border-white/35 hover:bg-white/15 hover:text-white"
                       />
                     }
                   >
@@ -155,7 +155,7 @@ export default function Navbar() {
                             className={`group inline-flex items-center gap-3 rounded-full px-4 py-1.5 font-serif text-4xl leading-tight tracking-tight transition-all duration-200 sm:text-5xl ${
                               isActive
                                 ? "bg-white/10 italic text-emerald-200"
-                                : "text-white/70 hover:translate-x-1.5 hover:bg-white/[0.06] hover:text-white"
+                                : "text-white/70 hover:translate-x-1.5 hover:bg-white/6 hover:text-white"
                             }`}
                           >
                             <span>{link.label}</span>
@@ -182,7 +182,7 @@ export default function Navbar() {
                 </nav>
 
                 {/* Overlay Footer Pill */}
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/12 bg-white/[0.04] px-5 py-3.5 text-xs text-white/60 backdrop-blur-md">
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/12 bg-white/4 px-5 py-3.5 text-xs text-white/60 backdrop-blur-md">
                   <span>
                     Dr. Godswill Sunday Ihetu ·{" "}
                     <Link

@@ -28,6 +28,36 @@ interface FieldStripProps {
   useLiveDb?: boolean;
 }
 
+function isVideoPressItem(item: {
+  type?: string | null;
+  url?: string | null;
+  durationSec?: number | null;
+}): boolean {
+  const normalizedType = String(item.type ?? "")
+    .trim()
+    .toUpperCase();
+  if (
+    normalizedType === "VIDEO" ||
+    normalizedType === "INTERVIEW_VIDEO" ||
+    normalizedType === "BROADCAST"
+  ) {
+    return true;
+  }
+
+  if (typeof item.durationSec === "number" && item.durationSec > 0) {
+    return true;
+  }
+
+  const href = (item.url ?? "").toLowerCase();
+  return (
+    href.includes("youtube.com/") ||
+    href.includes("youtu.be/") ||
+    href.includes("vimeo.com/") ||
+    href.endsWith(".mp4") ||
+    href.endsWith(".webm")
+  );
+}
+
 export function FieldStrip({
   eyebrow = "In the press",
   headline = "Articles, interviews, and dispatches",
@@ -54,7 +84,7 @@ export function FieldStrip({
     const dbVideos: FieldStripVideo[] = [];
 
     dbItems.forEach((item, index) => {
-      if (item.type === "VIDEO") {
+      if (isVideoPressItem(item)) {
         dbVideos.push({
           id: item.id,
           title: item.title,
@@ -79,8 +109,8 @@ export function FieldStrip({
     });
 
     return {
-      resolvedArticles: dbArticles.length > 0 ? dbArticles : (articles ?? []),
-      resolvedVideos: dbVideos.length > 0 ? dbVideos : (videos ?? []),
+      resolvedArticles: dbArticles,
+      resolvedVideos: dbVideos,
     };
   }, [useLiveDb, dbItems, articles, videos]);
 
@@ -144,7 +174,7 @@ export function FieldStrip({
         )}
 
         {visibleVideos.length > 0 && (
-          <div className="rounded-[2rem] border border-rule/90 bg-gradient-to-b from-paper-subtle/65 via-paper-subtle/30 to-paper p-6 shadow-[0_20px_50px_-28px_rgba(26,26,24,0.2)] sm:p-8">
+          <div className="rounded-[2rem] border border-rule/90 bg-linear-to-b from-paper-subtle/65 via-paper-subtle/30 to-paper p-6 shadow-[0_20px_50px_-28px_rgba(26,26,24,0.2)] sm:p-8">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-rule/75 pb-4">
               <span className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-3.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-accent">
                 <Play className="h-3 w-3 fill-current" />

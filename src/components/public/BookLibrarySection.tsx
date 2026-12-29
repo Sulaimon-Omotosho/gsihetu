@@ -65,10 +65,10 @@ export default function BookLibrarySection({
       </div>
 
       {/* Rounded 3D Perspective Shelf */}
-      <div className="relative overflow-hidden rounded-[2rem] border border-rule/90 bg-gradient-to-b from-paper-subtle/65 via-paper-subtle/35 to-paper px-6 pt-12 pb-8 shadow-[0_24px_60px_-30px_rgba(26,26,24,0.2)] md:px-10">
+      <div className="relative overflow-hidden rounded-[2rem] border border-rule/90 bg-linear-to-b from-paper-subtle/65 via-paper-subtle/35 to-paper px-6 pt-12 pb-8 shadow-[0_24px_60px_-30px_rgba(26,26,24,0.2)] md:px-10">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 h-56 w-[38rem] -translate-x-1/2 rounded-full bg-accent/[0.06] blur-3xl"
+          className="pointer-events-none absolute -top-24 left-1/2 h-56 w-152 -translate-x-1/2 rounded-full bg-accent/6 blur-3xl"
         />
 
         {isLoading && visibleBooks.length === 0 ? (
@@ -192,7 +192,7 @@ export default function BookLibrarySection({
         {/* Physical shelf rail */}
         <div
           aria-hidden="true"
-          className="relative z-10 mt-5 h-3.5 w-full rounded-full border border-rule/80 bg-gradient-to-b from-paper to-paper-subtle shadow-[0_10px_22px_rgba(26,26,24,0.1)]"
+          className="relative z-10 mt-5 h-3.5 w-full rounded-full border border-rule/80 bg-linear-to-b from-paper to-paper-subtle shadow-[0_10px_22px_rgba(26,26,24,0.1)]"
         />
       </div>
     </section>

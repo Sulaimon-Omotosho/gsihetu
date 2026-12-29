@@ -34,10 +34,10 @@ export function FieldStripArticleCard({
       rel={isExternal ? "noopener noreferrer" : undefined}
       className="group block h-full focus:outline-none"
     >
-      <Card className="relative flex h-full flex-col justify-between gap-0 overflow-hidden rounded-[2rem] border-rule/90 bg-gradient-to-b from-paper-subtle/50 via-paper-subtle/20 to-paper p-0 shadow-2xs transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:border-accent/65 group-hover:bg-paper group-hover:shadow-[0_22px_48px_-18px_rgba(26,26,24,0.22)]">
+      <Card className="relative flex h-full flex-col justify-between gap-0 overflow-hidden rounded-[2rem] border-rule/90 bg-linear-to-b from-paper-subtle/50 via-paper-subtle/20 to-paper p-0 shadow-2xs transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:border-accent/65 group-hover:bg-paper group-hover:shadow-[0_22px_48px_-18px_rgba(26,26,24,0.22)]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-accent/[0.06] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-linear-to-b from-accent/6 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         />
 
         <div>
@@ -50,7 +50,7 @@ export function FieldStripArticleCard({
                 sizes="(max-width: 768px) 100vw, 33vw"
                 className="object-cover object-top grayscale transition-all duration-500 ease-out group-hover:scale-105 group-hover:grayscale-0"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/30 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
             </div>
           )}
 

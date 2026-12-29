@@ -56,14 +56,14 @@ async function LoginCard({
       {/* Subtle ambient glow behind card */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-2 rounded-[2.25rem] bg-gradient-to-br from-accent/15 via-transparent to-emerald-500/10 blur-2xl"
+        className="pointer-events-none absolute -inset-2 rounded-[2.25rem] bg-linear-to-br from-accent/15 via-transparent to-emerald-500/10 blur-2xl"
       />
 
       <div className="relative overflow-hidden rounded-[2rem] border border-rule/90 bg-paper/95 p-8 shadow-[0_28px_70px_-24px_rgba(26,26,24,0.22)] backdrop-blur-sm sm:p-10">
         {/* Top Accent Strip */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-ink via-accent to-emerald-400"
+          className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-ink via-accent to-emerald-400"
         />
 
         <div className="flex items-center justify-between gap-3">
@@ -140,7 +140,7 @@ export default function AdminLoginPage({
   searchParams: Promise<{ error?: string; callbackUrl?: string }>;
 }) {
   return (
-    <main className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-paper via-paper to-paper-subtle/60 px-6 py-8 text-ink">
+    <main className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-linear-to-b from-paper via-paper to-paper-subtle/60 px-6 py-8 text-ink">
       {/* Subtle Top Bar Pill */}
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between rounded-full border border-rule/80 bg-paper/85 px-4 py-2.5 shadow-2xs backdrop-blur-md">
         <Link

@@ -126,7 +126,7 @@ export default function AdminBooksClient({
           setEditingBook(null);
           setDrawerOpen(true);
         }}
-        onArchive={function (book: BookRecord): void {
+        onArchive={function (): void {
           throw new Error("Function not implemented.");
         }}
       />

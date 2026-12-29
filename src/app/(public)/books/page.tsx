@@ -29,7 +29,7 @@ export default function BooksPage() {
             </Badge>
           </div>
 
-          <div className="grid gap-8 rounded-[2rem] border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm sm:p-8 lg:grid-cols-12 lg:items-end">
+          <div className="grid gap-8 rounded-[2rem] border border-white/10 bg-white/3 p-6 backdrop-blur-sm sm:p-8 lg:grid-cols-12 lg:items-end">
             <div className="space-y-4 lg:col-span-8">
               <h1 className="font-serif text-5xl leading-[0.98] tracking-tight text-white sm:text-6xl md:text-7xl">
                 The book{" "}

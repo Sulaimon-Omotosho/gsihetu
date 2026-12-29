@@ -10,6 +10,13 @@ const FALLBACK_IMAGES = [
   "/assets/image5.jpg",
 ];
 
+const VIDEO_TYPE_VALUES = new Set([
+  "VIDEO",
+  "INTERVIEW_VIDEO",
+  "BROADCAST",
+  "WEBINAR",
+]);
+
 export function formatPressDate(dateStr: string | null | undefined): string {
   if (!dateStr) return "Archive date";
   const parsed = new Date(dateStr);
@@ -26,6 +33,31 @@ export function formatDuration(seconds: number | null | undefined): string {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
   return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
+export function isPressVideoEntry(item: PressEntry): boolean {
+  const normalizedType = String(item.type ?? "")
+    .trim()
+    .toUpperCase();
+  if (VIDEO_TYPE_VALUES.has(normalizedType)) {
+    return true;
+  }
+
+  if (typeof item.durationSec === "number" && item.durationSec > 0) {
+    return true;
+  }
+
+  if (getYouTubeId(item.url)) {
+    return true;
+  }
+
+  const href = (item.url ?? "").toLowerCase();
+  return (
+    href.includes("vimeo.com/") ||
+    href.endsWith(".mp4") ||
+    href.endsWith(".webm") ||
+    href.endsWith(".m3u8")
+  );
 }
 
 export function resolveVideoThumbnail(item: PressEntry, index: number): string {
@@ -54,7 +86,7 @@ export function mapPressToArchive(items: PressEntry[]): {
       item.summary?.trim() ||
       `Published coverage from ${item.outlet} covering ${item.topic || "energy and policy"}.`;
 
-    if (item.type === "VIDEO") {
+    if (isPressVideoEntry(item)) {
       videos.push({
         id: item.id,
         thumbnailSrc: resolveVideoThumbnail(item, index),

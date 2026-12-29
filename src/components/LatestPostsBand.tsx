@@ -116,11 +116,11 @@ export function LatestPostsBand({
           return (
             <article
               key={post.id}
-              className="group relative flex min-w-0 flex-col overflow-hidden rounded-[2rem] border border-rule/90 bg-gradient-to-b from-paper-subtle/55 via-paper-subtle/25 to-paper p-6 shadow-2xs transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-accent/65 hover:bg-paper hover:shadow-[0_22px_48px_-18px_rgba(26,26,24,0.22)]"
+              className="group relative flex min-w-0 flex-col overflow-hidden rounded-[2rem] border border-rule/90 bg-linear-to-b from-paper-subtle/55 via-paper-subtle/25 to-paper p-6 shadow-2xs transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-accent/65 hover:bg-paper hover:shadow-[0_22px_48px_-18px_rgba(26,26,24,0.22)]"
             >
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-accent/[0.06] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-linear-to-b from-accent/6 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
               />
 
               {/* Meta Row */}

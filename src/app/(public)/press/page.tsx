@@ -26,7 +26,7 @@ export default function PressPage() {
       <section className="relative w-full overflow-hidden border-b border-white/15 bg-[#090d0b] text-white">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-emerald-400/12 blur-3xl"
+          className="pointer-events-none absolute -top-24 left-1/2 h-72 w-2xl -translate-x-1/2 rounded-full bg-emerald-400/12 blur-3xl"
         />
 
         <div className="relative z-10 mx-auto max-w-6xl px-6 py-14 md:py-20">
@@ -48,7 +48,7 @@ export default function PressPage() {
             </Badge>
           </div>
 
-          <div className="grid gap-8 rounded-[2rem] border border-white/12 bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-6 shadow-2xl shadow-black/30 backdrop-blur-md sm:p-10 lg:grid-cols-12 lg:items-end">
+          <div className="grid gap-8 rounded-[2rem] border border-white/12 bg-linear-to-b from-white/6 to-white/2 p-6 shadow-2xl shadow-black/30 backdrop-blur-md sm:p-10 lg:grid-cols-12 lg:items-end">
             <div className="space-y-4 lg:col-span-8">
               <h1 className="font-serif text-5xl leading-[0.98] tracking-tight text-white sm:text-6xl md:text-7xl">
                 Articles, interviews{" "}
@@ -111,7 +111,7 @@ export default function PressPage() {
       {/* Bottom Routing Band */}
       <section className="w-full border-t border-rule bg-paper-subtle/50 py-14">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="flex flex-wrap items-center justify-between gap-6 rounded-[2rem] border border-rule/90 bg-gradient-to-r from-paper via-paper to-paper-subtle/60 p-7 shadow-sm sm:p-9">
+          <div className="flex flex-wrap items-center justify-between gap-6 rounded-[2rem] border border-rule/90 bg-linear-to-r from-paper via-paper to-paper-subtle/60 p-7 shadow-sm sm:p-9">
             <div className="space-y-1.5">
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
                 Continue exploring

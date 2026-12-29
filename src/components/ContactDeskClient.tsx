@@ -298,10 +298,10 @@ export default function ContactDeskClient() {
           <div className="relative">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-2 rounded-[2.25rem] bg-gradient-to-br from-emerald-400/20 via-transparent to-emerald-900/25 blur-xl"
+              className="pointer-events-none absolute -inset-2 rounded-[2.25rem] bg-linear-to-br from-emerald-400/20 via-transparent to-emerald-900/25 blur-xl"
             />
 
-            <Card className="relative overflow-hidden rounded-[2rem] border border-emerald-300/20 bg-gradient-to-b from-[#183a2c] via-[#12291f] to-[#0c1c15] p-0 text-white shadow-[0_28px_70px_-18px_rgba(12,28,21,0.55)]">
+            <Card className="relative overflow-hidden rounded-[2rem] border border-emerald-300/20 bg-linear-to-b from-[#183a2c] via-[#12291f] to-[#0c1c15] p-0 text-white shadow-[0_28px_70px_-18px_rgba(12,28,21,0.55)]">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-emerald-400/15 blur-2xl"
@@ -348,7 +348,7 @@ export default function ContactDeskClient() {
                           "group flex cursor-pointer items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left text-xs transition-all duration-200",
                           isSelected
                             ? "border-emerald-300/70 bg-emerald-400/15 text-white shadow-[0_0_0_1px_rgba(110,231,183,0.25)]"
-                            : "border-white/12 bg-white/[0.05] text-white/85 hover:-translate-y-0.5 hover:border-emerald-300/45 hover:bg-white/[0.1] hover:text-white",
+                            : "border-white/12 bg-white/5 text-white/85 hover:-translate-y-0.5 hover:border-emerald-300/45 hover:bg-white/1 hover:text-white",
                         )}
                       >
                         <span className="leading-snug">{prompt}</span>
@@ -366,7 +366,7 @@ export default function ContactDeskClient() {
                     value={aiQuestion}
                     onChange={(e) => setAiQuestion(e.target.value)}
                     placeholder="Ask the archive..."
-                    className="h-11 flex-1 rounded-full border border-white/15 bg-white/[0.07] px-4 text-sm text-white placeholder:text-white/45 transition-colors focus:border-emerald-300/70 focus:bg-white/[0.1] focus:outline-none"
+                    className="h-11 flex-1 rounded-full border border-white/15 bg-white/[0.07] px-4 text-sm text-white placeholder:text-white/45 transition-colors focus:border-emerald-300/70 focus:bg-white/1 focus:outline-none"
                   />
                   <Button
                     type="submit"
@@ -380,7 +380,7 @@ export default function ContactDeskClient() {
 
                 <Link
                   href="/press"
-                  className="inline-flex w-full items-center justify-between rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white/70 transition-colors hover:border-emerald-300/40 hover:text-emerald-200"
+                  className="inline-flex w-full items-center justify-between rounded-full border border-white/10 bg-white/4 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white/70 transition-colors hover:border-emerald-300/40 hover:text-emerald-200"
                 >
                   <span>Or browse the press dossier</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />

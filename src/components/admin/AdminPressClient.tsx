@@ -103,7 +103,7 @@ export default function AdminPressClient({
   return (
     <div className="space-y-7">
       {/* Hero Header */}
-      <section className="relative overflow-hidden rounded-[2rem] border border-rule/80 bg-gradient-to-br from-paper-subtle/80 via-paper to-paper-subtle/40 p-6 shadow-[0_18px_50px_-28px_rgba(0,0,0,0.28)] sm:p-8 md:flex md:items-end md:justify-between md:gap-6">
+      <section className="relative overflow-hidden rounded-[2rem] border border-rule/80 bg-linear-to-br from-paper-subtle/80 via-paper to-paper-subtle/40 p-6 shadow-[0_18px_50px_-28px_rgba(0,0,0,0.28)] sm:p-8 md:flex md:items-end md:justify-between md:gap-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-accent/10 blur-3xl"

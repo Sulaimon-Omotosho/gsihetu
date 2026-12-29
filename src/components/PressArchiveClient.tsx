@@ -62,7 +62,7 @@ export default function PressArchiveClient({
   return (
     <div className="space-y-16">
       {/* Sticky Pill Filter Bar */}
-      <div className="sticky top-20 z-20 flex flex-wrap items-center justify-between gap-4 rounded-[1.75rem] border border-rule/90 bg-paper/90 p-3.5 shadow-lg shadow-black/[0.04] backdrop-blur-xl sm:px-5">
+      <div className="sticky top-20 z-20 flex flex-wrap items-center justify-between gap-4 rounded-[1.75rem] border border-rule/90 bg-paper/90 p-3.5 shadow-lg shadow-black/4 backdrop-blur-xl sm:px-5">
         <div className="flex flex-wrap gap-2">
           {tabs.map((tab) => {
             const active = filter === tab.key;
@@ -142,10 +142,10 @@ export default function PressArchiveClient({
                     }
                     className="group block h-full focus:outline-none"
                   >
-                    <Card className="relative flex h-full flex-col justify-between gap-0 overflow-hidden rounded-[2rem] border-rule/90 bg-gradient-to-b from-paper-subtle/55 via-paper-subtle/25 to-paper p-0 shadow-2xs transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:border-accent/65 group-hover:bg-paper group-hover:shadow-[0_22px_48px_-18px_rgba(26,26,24,0.22)]">
+                    <Card className="relative flex h-full flex-col justify-between gap-0 overflow-hidden rounded-[2rem] border-rule/90 bg-linear-to-b from-paper-subtle/55 via-paper-subtle/25 to-paper p-0 shadow-2xs transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:border-accent/65 group-hover:bg-paper group-hover:shadow-[0_22px_48px_-18px_rgba(26,26,24,0.22)]">
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-accent/[0.06] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-linear-to-b from-accent/6 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                       />
 
                       <div>
@@ -157,7 +157,7 @@ export default function PressArchiveClient({
                             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                             className="object-cover object-top grayscale transition-all duration-500 ease-out group-hover:scale-105 group-hover:grayscale-0"
                           />
-                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                         </div>
 
                         <CardHeader className="relative z-10 space-y-3 p-6 pb-2">
@@ -237,7 +237,7 @@ export default function PressArchiveClient({
                     }
                     className="group block h-full focus:outline-none"
                   >
-                    <Card className="relative flex h-full flex-col justify-between gap-0 overflow-hidden rounded-[2rem] border-emerald-300/20 bg-gradient-to-b from-[#152920] to-[#090d0b] p-0 text-white shadow-[0_20px_50px_-24px_rgba(9,13,11,0.65)] transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:border-emerald-300/60 group-hover:shadow-[0_26px_56px_-18px_rgba(9,13,11,0.75)]">
+                    <Card className="relative flex h-full flex-col justify-between gap-0 overflow-hidden rounded-[2rem] border-emerald-300/20 bg-linear-to-b from-[#152920] to-[#090d0b] p-0 text-white shadow-[0_20px_50px_-24px_rgba(9,13,11,0.65)] transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:border-emerald-300/60 group-hover:shadow-[0_26px_56px_-18px_rgba(9,13,11,0.75)]">
                       <div>
                         <div className="relative aspect-video w-full overflow-hidden bg-black">
                           <Image
@@ -247,7 +247,7 @@ export default function PressArchiveClient({
                             sizes="(max-width: 768px) 100vw, 50vw"
                             className="object-cover object-top opacity-75 grayscale transition-all duration-500 ease-out group-hover:scale-105 group-hover:opacity-95 group-hover:grayscale-0"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#090d0b] via-black/35 to-black/20" />
+                          <div className="absolute inset-0 bg-linear-to-t from-[#090d0b] via-black/35 to-black/20" />
 
                           <div className="relative z-10 flex items-center justify-between gap-2 p-4">
                             <Badge className="rounded-full border border-emerald-300/30 bg-black/65 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-emerald-200 backdrop-blur-sm hover:bg-black/80">
@@ -285,7 +285,7 @@ export default function PressArchiveClient({
 
                       <div className="flex items-center justify-between border-t border-white/12 bg-black/25 px-6 py-4 font-mono text-[10px] uppercase tracking-[0.16em] text-white/75 transition-colors group-hover:text-white">
                         <span>Watch interview</span>
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-emerald-300/60 group-hover:bg-emerald-400 group-hover:text-[#091812]">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/6 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-emerald-300/60 group-hover:bg-emerald-400 group-hover:text-[#091812]">
                           <ArrowUpRight className="h-3.5 w-3.5" />
                         </span>
                       </div>
